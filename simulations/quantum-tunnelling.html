@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive Quantum Tunnelling Simulation - Watch particles tunnel through potential barriers and understand transmission probability.">
+  <title>Quantum Tunnelling | Quantum Physics Lab</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/simulation.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <div class="sim-page">
+    <!-- Header -->
+    <header class="sim-header">
+      <div class="sim-header-left">
+        <a href="../index.html" class="back-btn">← Back</a>
+        <span class="sim-header-title">Quantum Tunnelling</span>
+        <span class="badge badge-purple">Unit II</span>
+      </div>
+      <div class="sim-header-right">
+        <span class="badge badge-cyan">Interactive</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="sim-content">
+      <!-- Canvas Area -->
+      <div class="sim-canvas-area">
+        <div class="canvas-container">
+          <canvas id="sim-canvas"></canvas>
+          <div class="canvas-overlay">
+            <span class="badge badge-green" id="status-badge">● Running</span>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-controls">
+          <button class="play-btn" id="play-btn" title="Play/Pause">▶</button>
+          <button class="reset-btn" id="reset-btn" title="Reset">↺</button>
+          <div class="speed-control">
+            <span>Speed</span>
+            <input type="range" id="speed-slider" min="0.1" max="3" step="0.1" value="1">
+            <span class="speed-value" id="speed-value">1.0x</span>
+          </div>
+          <div class="playback-info">
+            <span><span class="label">Time:</span> <span class="value" id="time-display">0.00s</span></span>
+            <span><span class="label">T-Prob:</span> <span class="value" id="transmission-display">0%</span></span>
+          </div>
+        </div>
+
+        <!-- Theory Section Below Canvas -->
+        <div class="theory-section-below">
+          <h3>📚 Quantum Tunnelling Theory</h3>
+          <div class="theory-content">
+            <p>In classical mechanics, a particle with energy E less than a potential barrier V₀ cannot pass through it. However, quantum mechanics reveals that particles have a non-zero probability of being found on the other side — this is <strong>quantum tunnelling</strong>.</p>
+            
+            <h3>Key Formula</h3>
+            <span class="formula">T ≈ e^(-2κa) where κ = √(2m(V₀ - E)) / ℏ</span>
+            <p>Where <strong>T</strong> is the transmission coefficient, <strong>a</strong> is barrier width, <strong>m</strong> is particle mass, <strong>V₀</strong> is barrier height, <strong>E</strong> is particle energy, and <strong>ℏ</strong> is reduced Planck's constant.</p>
+
+            <div class="key-point">
+              <span class="icon">💡</span>
+              <span>The tunnelling probability decreases exponentially with barrier width and the square root of the energy difference (V₀ - E). Even a small increase in barrier width dramatically reduces tunnelling.</span>
+            </div>
+
+            <h3>What to Observe</h3>
+            <ul>
+              <li><strong>Increase barrier width</strong> → Tunnelling probability drops exponentially</li>
+              <li><strong>Increase particle energy</strong> → More of the wave passes through</li>
+              <li><strong>Energy = Barrier height</strong> → ~50% transmission</li>
+              <li><strong>Wave decays inside barrier</strong> → Exponential decay (evanescent wave)</li>
+            </ul>
+
+            <h3>Applications</h3>
+            <ul>
+              <li>Scanning Tunnelling Microscope (STM)</li>
+              <li>Tunnel diodes in electronics</li>
+              <li>Nuclear fusion in stars</li>
+              <li>Flash memory storage</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sim-sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="controls">⚙️ Controls</button>
+          <button class="sidebar-tab" data-tab="data">📊 Data</button>
+          <button class="sidebar-tab" data-tab="ai">🤖 AI Tutor</button>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="sidebar-panel active" id="panel-controls">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">⚡</span> Particle</div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Particle Energy (E)</label>
+                <span class="value-display" id="energy-val">5.0 eV</span>
+              </div>
+              <input type="range" id="energy-slider" min="0.5" max="15" step="0.1" value="5">
+            </div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Wave Packet Width</label>
+                <span class="value-display" id="packet-val">30</span>
+              </div>
+              <input type="range" id="packet-slider" min="10" max="80" step="1" value="30">
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🧱</span> Barrier</div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Barrier Height (V₀)</label>
+                <span class="value-display" id="barrier-height-val">8.0 eV</span>
+              </div>
+              <input type="range" id="barrier-height-slider" min="1" max="20" step="0.1" value="8">
+            </div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Barrier Width (a)</label>
+                <span class="value-display" id="barrier-width-val">1.0 nm</span>
+              </div>
+              <input type="range" id="barrier-width-slider" min="0.2" max="4" step="0.1" value="1">
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🎨</span> Presets</div>
+            <div class="preset-group">
+              <button class="preset-btn" onclick="applyPreset('thin')">Thin Barrier</button>
+              <button class="preset-btn" onclick="applyPreset('thick')">Thick Barrier</button>
+              <button class="preset-btn" onclick="applyPreset('high-energy')">High Energy</button>
+              <button class="preset-btn" onclick="applyPreset('equal')">E = V₀</button>
+              <button class="preset-btn" onclick="applyPreset('classical')">Classical (E > V₀)</button>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">👁️</span> Display</div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-probability" checked style="accent-color:var(--cyan);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Show |ψ|² (Probability Density)</span>
+              </label>
+            </div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-potential" checked style="accent-color:var(--purple);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Show Potential Barrier</span>
+              </label>
+            </div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-energy-line" checked style="accent-color:var(--neon-green);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Show Energy Level</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Panel -->
+        <div class="sidebar-panel" id="panel-data">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📊</span> Calculated Values</div>
+            <div class="readout">
+              <div class="readout-row">
+                <span class="readout-label">Transmission Coeff (T)</span>
+                <span class="readout-value" id="data-transmission">0.000</span>
+              </div>
+              <div class="readout-row">
+                <span class="readout-label">Reflection Coeff (R)</span>
+                <span class="readout-value" id="data-reflection">1.000</span>
+              </div>
+              <div class="readout-row">
+                <span class="readout-label">κ (decay constant)</span>
+                <span class="readout-value" id="data-kappa">0.000 nm⁻¹</span>
+              </div>
+              <div class="readout-row">
+                <span class="readout-label">de Broglie λ</span>
+                <span class="readout-value" id="data-wavelength">0.000 nm</span>
+              </div>
+              <div class="readout-row">
+                <span class="readout-label">E / V₀ ratio</span>
+                <span class="readout-value" id="data-ratio">0.000</span>
+              </div>
+              <div class="readout-row">
+                <span class="readout-label">Penetration Depth</span>
+                <span class="readout-value" id="data-penetration">0.000 nm</span>
+              </div>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📈</span> T vs Barrier Width</div>
+            <canvas id="graph-canvas" width="280" height="180" style="width:100%;border:1px solid rgba(0,245,255,0.1);border-radius:8px;background:var(--bg-deep);"></canvas>
+          </div>
+        </div>
+
+        <!-- AI Panel -->
+        <div class="sidebar-panel" id="panel-ai">
+          <div id="ai-chat-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/ai-chat.js"></script>
+  <script>
+    // ============================================
+    // QUANTUM TUNNELLING SIMULATION
+    // ============================================
+
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    const graphCanvas = document.getElementById('graph-canvas');
+    const graphCtx = graphCanvas.getContext('2d');
+
+    // High DPI support
+    function setupCanvas(cvs) {
+      const rect = cvs.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      cvs.width = rect.width * dpr;
+      cvs.height = (cvs === canvas ? 450 : 180) * dpr;
+      cvs.style.width = rect.width + 'px';
+      cvs.style.height = (cvs === canvas ? 450 : 180) + 'px';
+      cvs.getContext('2d').scale(dpr, dpr);
+    }
+
+    // State
+    let isPlaying = true;
+    let speed = 1;
+    let time = 0;
+    let animId = null;
+
+    // Physics parameters
+    let params = {
+      energy: 5,          // eV
+      barrierHeight: 8,   // eV
+      barrierWidth: 1,    // nm
+      packetWidth: 30,    // arbitrary units
+      showProbability: true,
+      showPotential: true,
+      showEnergyLine: true,
+    };
+
+    // Wave packet state
+    let wavePacket = {
+      x: -80,             // starting position
+      initialX: -80,
+    };
+
+    // Constants (scaled for visualization)
+    const hbar = 1.055e-34;
+    const electronMass = 9.109e-31;
+    const eV = 1.602e-19;
+
+    // Transmission coefficient calculation
+    function calcTransmission(E, V0, a) {
+      if (E >= V0) {
+        // Classical case: particle has enough energy
+        const k1 = Math.sqrt(2 * electronMass * E * eV) / hbar;
+        const k2 = Math.sqrt(2 * electronMass * (E - V0) * eV) / hbar;
+        const sin2 = Math.pow(Math.sin(k2 * a * 1e-9), 2);
+        const denom = 1 + (Math.pow(k1 * k1 - k2 * k2, 2) / (4 * k1 * k1 * k2 * k2)) * sin2;
+        return 1 / denom;
+      }
+      // Tunnelling case
+      const kappa = Math.sqrt(2 * electronMass * (V0 - E) * eV) / hbar;
+      const kappaA = kappa * a * 1e-9;
+      if (kappaA > 50) return 0; // Prevent overflow
+      const sinh2 = Math.pow(Math.sinh(kappaA), 2);
+      const denom = 1 + (Math.pow(V0, 2) / (4 * E * (V0 - E))) * sinh2;
+      return 1 / denom;
+    }
+
+    function calcKappa(E, V0) {
+      if (E >= V0) return 0;
+      return Math.sqrt(2 * electronMass * (V0 - E) * eV) / hbar * 1e-9; // in nm⁻¹
+    }
+
+    function calcWavelength(E) {
+      return (2 * Math.PI * hbar) / Math.sqrt(2 * electronMass * E * eV) * 1e9; // in nm
+    }
+
+    // Update display values
+    function updateReadouts() {
+      const T = calcTransmission(params.energy, params.barrierHeight, params.barrierWidth);
+      const R = 1 - T;
+      const kappa = calcKappa(params.energy, params.barrierHeight);
+      const lambda = calcWavelength(params.energy);
+      const ratio = params.energy / params.barrierHeight;
+      const penetration = kappa > 0 ? (1 / kappa) : Infinity;
+
+      document.getElementById('data-transmission').textContent = T.toExponential(3);
+      document.getElementById('data-reflection').textContent = R.toFixed(4);
+      document.getElementById('data-kappa').textContent = kappa.toFixed(3) + ' nm⁻¹';
+      document.getElementById('data-wavelength').textContent = lambda.toFixed(3) + ' nm';
+      document.getElementById('data-ratio').textContent = ratio.toFixed(3);
+      document.getElementById('data-penetration').textContent = penetration === Infinity ? '∞' : penetration.toFixed(3) + ' nm';
+      document.getElementById('transmission-display').textContent = (T * 100).toFixed(2) + '%';
+    }
+
+    // Drawing
+    function draw() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      const midY = h / 2;
+      const amplitude = h * 0.28;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(0, 245, 255, 0.03)';
+      ctx.lineWidth = 0.5;
+      for (let x = 0; x < w; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Barrier dimensions in pixels
+      const barrierCenterX = w * 0.55;
+      const barrierPixelWidth = params.barrierWidth * 50; // Scale: 1nm = 50px
+      const barrierLeft = barrierCenterX - barrierPixelWidth / 2;
+      const barrierRight = barrierCenterX + barrierPixelWidth / 2;
+      const barrierTopY = midY - (params.barrierHeight / 20) * amplitude;
+
+      // Draw potential barrier
+      if (params.showPotential) {
+        // Barrier fill
+        const grad = ctx.createLinearGradient(barrierLeft, barrierTopY, barrierRight, midY);
+        grad.addColorStop(0, 'rgba(255, 107, 53, 0.25)');
+        grad.addColorStop(1, 'rgba(255, 107, 53, 0.05)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(barrierLeft, barrierTopY, barrierPixelWidth, midY - barrierTopY);
+
+        // Barrier outline
+        ctx.strokeStyle = '#ff6b35';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(barrierLeft, midY);
+        ctx.lineTo(barrierLeft, barrierTopY);
+        ctx.lineTo(barrierRight, barrierTopY);
+        ctx.lineTo(barrierRight, midY);
+        ctx.stroke();
+
+        // Barrier label
+        ctx.fillStyle = '#ff6b35';
+        ctx.font = '13px Rajdhani';
+        ctx.textAlign = 'center';
+        ctx.fillText(`V₀ = ${params.barrierHeight.toFixed(1)} eV`, barrierCenterX, barrierTopY - 10);
+        ctx.font = '11px Rajdhani';
+        ctx.fillText(`a = ${params.barrierWidth.toFixed(1)} nm`, barrierCenterX, midY + 18);
+      }
+
+      // Energy level line
+      if (params.showEnergyLine) {
+        const energyY = midY - (params.energy / 20) * amplitude;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = 'rgba(0, 255, 136, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, energyY);
+        ctx.lineTo(w, energyY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#00ff88';
+        ctx.font = '12px Rajdhani';
+        ctx.textAlign = 'left';
+        ctx.fillText(`E = ${params.energy.toFixed(1)} eV`, 10, energyY - 8);
+      }
+
+      // Calculate transmission for visual effect
+      const T = calcTransmission(params.energy, params.barrierHeight, params.barrierWidth);
+      const kappa = calcKappa(params.energy, params.barrierHeight);
+      const energyFraction = params.energy / 20;
+      const waveY = midY - energyFraction * amplitude;
+
+      // Wave number
+      const k = 0.15; // visual wave number
+      const omega = 3; // visual angular frequency
+
+      // INCIDENT + REFLECTED WAVE (left of barrier)
+      ctx.beginPath();
+      ctx.strokeStyle = '#00f5ff';
+      ctx.lineWidth = 2.5;
+      for (let x = 0; x < barrierLeft; x++) {
+        const dx = x - wavePacket.x * 3;
+        const envelope = Math.exp(-dx * dx / (2 * params.packetWidth * params.packetWidth * 4));
+        const incident = Math.sin(k * x - omega * time) * amplitude * 0.4 * envelope;
+
+        // Reflected wave (traveling backwards)
+        const rdx = x - (2 * barrierLeft - wavePacket.x * 3);
+        const rEnvelope = Math.exp(-rdx * rdx / (2 * params.packetWidth * params.packetWidth * 4));
+        const reflected = Math.sin(-k * x - omega * time) * amplitude * 0.4 * Math.sqrt(1 - T) * rEnvelope;
+
+        const totalY = waveY + incident + (time > 2 ? reflected * Math.min(1, (time - 2) / 3) : 0);
+        if (x === 0) ctx.moveTo(x, totalY);
+        else ctx.lineTo(x, totalY);
+      }
+      ctx.stroke();
+
+      // Glow effect for incident wave
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#00f5ff';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // WAVE INSIDE BARRIER (evanescent)
+      if (params.energy < params.barrierHeight) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        for (let x = barrierLeft; x <= barrierRight; x++) {
+          const fracIn = (x - barrierLeft) / barrierPixelWidth;
+          const decay = Math.exp(-kappa * fracIn * params.barrierWidth * 0.5);
+          const wave = Math.sin(k * x - omega * time) * amplitude * 0.4 * decay;
+          const y = waveY + wave;
+          if (x === barrierLeft) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#fbbf24';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else {
+        // E >= V0: wave passes through with oscillation
+        ctx.beginPath();
+        ctx.strokeStyle = '#00ff88';
+        ctx.lineWidth = 2;
+        for (let x = barrierLeft; x <= barrierRight; x++) {
+          const wave = Math.sin(k * 0.7 * x - omega * time) * amplitude * 0.4;
+          const y = waveY + wave;
+          if (x === barrierLeft) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // TRANSMITTED WAVE (right of barrier)
+      ctx.beginPath();
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 2;
+      for (let x = barrierRight; x < w; x++) {
+        const dx = x - (wavePacket.x * 3 + barrierPixelWidth);
+        const envelope = Math.exp(-dx * dx / (2 * params.packetWidth * params.packetWidth * 4));
+        const transmitted = Math.sin(k * x - omega * time) * amplitude * 0.4 * Math.sqrt(T) * envelope;
+        const y = waveY + transmitted * Math.min(1, Math.max(0, (time - 1) / 2));
+        if (x === barrierRight) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#a855f7';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // PROBABILITY DENSITY |ψ|²
+      if (params.showProbability) {
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(0, 245, 255, 0.08)';
+        ctx.moveTo(0, midY + 80);
+        for (let x = 0; x < w; x++) {
+          let prob;
+          if (x < barrierLeft) {
+            const dx = x - wavePacket.x * 3;
+            const envelope = Math.exp(-dx * dx / (params.packetWidth * params.packetWidth * 4));
+            prob = envelope * 0.8;
+          } else if (x < barrierRight) {
+            const fracIn = (x - barrierLeft) / barrierPixelWidth;
+            if (params.energy < params.barrierHeight) {
+              prob = Math.exp(-2 * kappa * fracIn * params.barrierWidth * 0.5) * 0.8;
+            } else {
+              prob = 0.7;
+            }
+          } else {
+            const dx = x - (wavePacket.x * 3 + barrierPixelWidth);
+            const envelope = Math.exp(-dx * dx / (params.packetWidth * params.packetWidth * 4));
+            prob = T * envelope * 0.8;
+          }
+          const py = midY + 80 - prob * 50;
+          ctx.lineTo(x, py);
+        }
+        ctx.lineTo(w, midY + 80);
+        ctx.closePath();
+        ctx.fill();
+
+        // Probability density border line
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(0, 245, 255, 0.3)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x++) {
+          let prob;
+          if (x < barrierLeft) {
+            const dx = x - wavePacket.x * 3;
+            const envelope = Math.exp(-dx * dx / (params.packetWidth * params.packetWidth * 4));
+            prob = envelope * 0.8;
+          } else if (x < barrierRight) {
+            const fracIn = (x - barrierLeft) / barrierPixelWidth;
+            if (params.energy < params.barrierHeight) {
+              prob = Math.exp(-2 * kappa * fracIn * params.barrierWidth * 0.5) * 0.8;
+            } else {
+              prob = 0.7;
+            }
+          } else {
+            const dx = x - (wavePacket.x * 3 + barrierPixelWidth);
+            const envelope = Math.exp(-dx * dx / (params.packetWidth * params.packetWidth * 4));
+            prob = T * envelope * 0.8;
+          }
+          const py = midY + 80 - prob * 50;
+          if (x === 0) ctx.moveTo(x, py);
+          else ctx.lineTo(x, py);
+        }
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = 'rgba(0, 245, 255, 0.5)';
+        ctx.font = '11px Rajdhani';
+        ctx.textAlign = 'left';
+        ctx.fillText('|ψ|² Probability Density', 10, midY + 75);
+      }
+
+      // Region labels
+      ctx.font = '12px Rajdhani';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0, 245, 255, 0.4)';
+      ctx.fillText('Region I (Incident)', barrierLeft / 2, h - 15);
+      ctx.fillStyle = 'rgba(255, 107, 53, 0.4)';
+      ctx.fillText('Region II', barrierCenterX, h - 15);
+      ctx.fillStyle = 'rgba(168, 85, 247, 0.4)';
+      ctx.fillText('Region III (Transmitted)', (barrierRight + w) / 2, h - 15);
+
+      // Legend
+      ctx.textAlign = 'right';
+      ctx.font = '11px Rajdhani';
+      const legendX = w - 15;
+      const items = [
+        { color: '#00f5ff', label: 'Incident Wave' },
+        { color: '#fbbf24', label: 'Evanescent Wave' },
+        { color: '#a855f7', label: 'Transmitted Wave' },
+      ];
+      items.forEach((item, i) => {
+        const ly = 20 + i * 18;
+        ctx.fillStyle = item.color;
+        ctx.fillRect(legendX - 65, ly - 4, 10, 3);
+        ctx.fillText(item.label, legendX, ly);
+      });
+
+      // Transmission percentage display
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 16px Orbitron';
+      ctx.fillStyle = T > 0.01 ? '#00ff88' : '#ff006e';
+      ctx.fillText(`T = ${(T * 100).toFixed(2)}%`, w / 2, 30);
+    }
+
+    // Draw T vs barrier width graph
+    function drawGraph() {
+      const w = 280;
+      const h = 180;
+      const margin = { top: 20, right: 15, bottom: 30, left: 45 };
+      const gw = w - margin.left - margin.right;
+      const gh = h - margin.top - margin.bottom;
+
+      graphCtx.clearRect(0, 0, w, h);
+
+      // Background
+      graphCtx.fillStyle = 'rgba(6, 6, 32, 0.8)';
+      graphCtx.fillRect(0, 0, w, h);
+
+      // Axes
+      graphCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      graphCtx.lineWidth = 1;
+      graphCtx.beginPath();
+      graphCtx.moveTo(margin.left, margin.top);
+      graphCtx.lineTo(margin.left, h - margin.bottom);
+      graphCtx.lineTo(w - margin.right, h - margin.bottom);
+      graphCtx.stroke();
+
+      // Axis labels
+      graphCtx.fillStyle = 'var(--text-muted)';
+      graphCtx.font = '10px Rajdhani';
+      graphCtx.textAlign = 'center';
+      graphCtx.fillStyle = '#9ca3c7';
+      graphCtx.fillText('Barrier Width (nm)', w / 2, h - 5);
+
+      graphCtx.save();
+      graphCtx.translate(12, h / 2);
+      graphCtx.rotate(-Math.PI / 2);
+      graphCtx.fillText('T (Transmission)', 0, 0);
+      graphCtx.restore();
+
+      // Plot curve
+      graphCtx.beginPath();
+      graphCtx.strokeStyle = '#00f5ff';
+      graphCtx.lineWidth = 2;
+
+      for (let i = 0; i <= gw; i++) {
+        const barrierW = (i / gw) * 4; // 0 to 4 nm
+        const T = calcTransmission(params.energy, params.barrierHeight, barrierW);
+        const px = margin.left + i;
+        const py = h - margin.bottom - T * gh;
+        if (i === 0) graphCtx.moveTo(px, py);
+        else graphCtx.lineTo(px, py);
+      }
+      graphCtx.stroke();
+
+      // Glow
+      graphCtx.shadowBlur = 6;
+      graphCtx.shadowColor = '#00f5ff';
+      graphCtx.stroke();
+      graphCtx.shadowBlur = 0;
+
+      // Current point marker
+      const currentX = margin.left + (params.barrierWidth / 4) * gw;
+      const currentT = calcTransmission(params.energy, params.barrierHeight, params.barrierWidth);
+      const currentY = h - margin.bottom - currentT * gh;
+
+      graphCtx.beginPath();
+      graphCtx.arc(currentX, currentY, 5, 0, Math.PI * 2);
+      graphCtx.fillStyle = '#ff006e';
+      graphCtx.fill();
+      graphCtx.shadowBlur = 10;
+      graphCtx.shadowColor = '#ff006e';
+      graphCtx.fill();
+      graphCtx.shadowBlur = 0;
+
+      // Tick marks
+      graphCtx.fillStyle = '#6b7194';
+      graphCtx.font = '9px JetBrains Mono';
+      graphCtx.textAlign = 'center';
+      for (let i = 0; i <= 4; i++) {
+        const x = margin.left + (i / 4) * gw;
+        graphCtx.fillText(i + '', x, h - margin.bottom + 14);
+      }
+      graphCtx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const val = (i / 4).toFixed(1);
+        const y = h - margin.bottom - (i / 4) * gh;
+        graphCtx.fillText(val, margin.left - 5, y + 3);
+      }
+    }
+
+    // Animation loop
+    function animate() {
+      if (isPlaying) {
+        time += 0.016 * speed;
+        wavePacket.x += 0.3 * speed;
+        document.getElementById('time-display').textContent = time.toFixed(2) + 's';
+      }
+      draw();
+      updateReadouts();
+      drawGraph();
+      animId = requestAnimationFrame(animate);
+    }
+
+    // Controls binding
+    function bindControls() {
+      // Sliders
+      const sliders = [
+        { id: 'energy-slider', param: 'energy', display: 'energy-val', suffix: ' eV' },
+        { id: 'barrier-height-slider', param: 'barrierHeight', display: 'barrier-height-val', suffix: ' eV' },
+        { id: 'barrier-width-slider', param: 'barrierWidth', display: 'barrier-width-val', suffix: ' nm' },
+        { id: 'packet-slider', param: 'packetWidth', display: 'packet-val', suffix: '' },
+      ];
+
+      sliders.forEach(({ id, param, display, suffix }) => {
+        const slider = document.getElementById(id);
+        slider.addEventListener('input', () => {
+          params[param] = parseFloat(slider.value);
+          document.getElementById(display).textContent = parseFloat(slider.value).toFixed(1) + suffix;
+        });
+      });
+
+      // Checkboxes
+      document.getElementById('show-probability').addEventListener('change', (e) => {
+        params.showProbability = e.target.checked;
+      });
+      document.getElementById('show-potential').addEventListener('change', (e) => {
+        params.showPotential = e.target.checked;
+      });
+      document.getElementById('show-energy-line').addEventListener('change', (e) => {
+        params.showEnergyLine = e.target.checked;
+      });
+
+      // Play/Pause
+      document.getElementById('play-btn').addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        const btn = document.getElementById('play-btn');
+        btn.textContent = isPlaying ? '⏸' : '▶';
+        btn.classList.toggle('paused', !isPlaying);
+        document.getElementById('status-badge').textContent = isPlaying ? '● Running' : '⏸ Paused';
+        document.getElementById('status-badge').className = `badge ${isPlaying ? 'badge-green' : 'badge-orange'}`;
+      });
+
+      // Reset
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        time = 0;
+        wavePacket.x = wavePacket.initialX;
+      });
+
+      // Speed
+      document.getElementById('speed-slider').addEventListener('input', (e) => {
+        speed = parseFloat(e.target.value);
+        document.getElementById('speed-value').textContent = speed.toFixed(1) + 'x';
+      });
+
+      // Tabs
+      document.querySelectorAll('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+    }
+
+    // Presets
+    function applyPreset(name) {
+      const presets = {
+        'thin': { energy: 5, barrierHeight: 8, barrierWidth: 0.3, packetWidth: 30 },
+        'thick': { energy: 5, barrierHeight: 8, barrierWidth: 3, packetWidth: 30 },
+        'high-energy': { energy: 12, barrierHeight: 8, barrierWidth: 1, packetWidth: 30 },
+        'equal': { energy: 8, barrierHeight: 8, barrierWidth: 1, packetWidth: 30 },
+        'classical': { energy: 12, barrierHeight: 6, barrierWidth: 1, packetWidth: 30 },
+      };
+      const preset = presets[name];
+      if (!preset) return;
+
+      Object.assign(params, preset);
+      document.getElementById('energy-slider').value = preset.energy;
+      document.getElementById('energy-val').textContent = preset.energy.toFixed(1) + ' eV';
+      document.getElementById('barrier-height-slider').value = preset.barrierHeight;
+      document.getElementById('barrier-height-val').textContent = preset.barrierHeight.toFixed(1) + ' eV';
+      document.getElementById('barrier-width-slider').value = preset.barrierWidth;
+      document.getElementById('barrier-width-val').textContent = preset.barrierWidth.toFixed(1) + ' nm';
+      document.getElementById('packet-slider').value = preset.packetWidth;
+      document.getElementById('packet-val').textContent = preset.packetWidth.toFixed(1);
+
+      // Reset animation
+      time = 0;
+      wavePacket.x = wavePacket.initialX;
+
+      // Highlight active preset
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    // Initialize
+    window.addEventListener('load', () => {
+      setupCanvas(canvas);
+      bindControls();
+      animate();
+
+      // Initialize AI Chat
+      aiChat = new AIChat('ai-chat-container', 'Quantum Tunnelling - Schrödinger Equation and Barrier Penetration');
+    });
+
+    window.addEventListener('resize', () => {
+      setupCanvas(canvas);
+    });
+  </script>
+</body>
+</html>

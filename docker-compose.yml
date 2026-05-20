@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  physics-simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: physics-simulation-lab
+    ports:
+      - "8080:80"
+    volumes:
+      # Mount the current directory into the container to enable instant hot-reloading in development
+      - .:/usr/share/nginx/html
+    restart: unless-stopped
+    environment:
+      - NGINX_PORT=80

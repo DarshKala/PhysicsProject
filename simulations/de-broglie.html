@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>de Broglie Wavelength | Quantum Physics Lab</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/simulation.css">
+</head>
+<body>
+  <div class="bg-grid"></div><div class="bg-glow"></div>
+  <div class="sim-page">
+    <header class="sim-header">
+      <div class="sim-header-left">
+        <a href="../index.html" class="back-btn">← Back</a>
+        <span class="sim-header-title">de Broglie Wavelength</span>
+        <span class="badge badge-purple">Unit II</span>
+      </div>
+    </header>
+    <div class="sim-content">
+      <div class="sim-canvas-area">
+        <div class="canvas-container"><canvas id="sim-canvas"></canvas></div>
+        <div class="playback-controls">
+          <button class="play-btn" id="play-btn">▶</button>
+          <button class="reset-btn" id="reset-btn">↺</button>
+          <div class="playback-info" style="margin-left:16px;">
+            <span><span class="label">λ =</span><span class="value" id="lambda-display">0.000 nm</span></span>
+            <span><span class="label">p =</span><span class="value" id="momentum-display">0.000</span></span>
+          </div>
+        </div>
+        <div class="theory-section-below">
+          <h3>📚 de Broglie Hypothesis & Wave-Particle Duality</h3>
+          <div class="theory-content">
+            <p>In 1924, Louis de Broglie proposed that all matter exhibits wave-like properties. The wavelength of a particle is inversely proportional to its momentum.</p>
+            <span class="formula">λ = h / p = h / (mv)</span>
+            <span class="formula">λ = h / √(2mE)   (in terms of kinetic energy)</span>
+            <div class="key-point">
+              <span class="icon">💡</span>
+              <span>For everyday objects (like a baseball), the de Broglie wavelength is incredibly small (~10⁻³⁴ m) — undetectable! But for electrons, the wavelength is comparable to atomic spacings, making wave effects observable.</span>
+            </div>
+            <h3>Wave Packet Concept</h3>
+            <p><strong>Phase velocity</strong> (vp = ω/k) is the speed of individual wave crests. <strong>Group velocity</strong> (vg = dω/dk) is the speed of the wave packet envelope and equals the particle velocity.</p>
+            <span class="formula">vₚ = ω/k = E/p = c²/v   |   vᵍ = dω/dk = v (particle velocity)</span>
+          </div>
+        </div>
+      </div>
+      <div class="sim-sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="controls">⚙️ Controls</button>
+          <button class="sidebar-tab" data-tab="ai">🤖 AI Tutor</button>
+        </div>
+        <div class="sidebar-panel active" id="panel-controls">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🎯</span> Particle Type</div>
+            <div class="preset-group">
+              <button class="preset-btn active" onclick="setParticle('electron')">Electron</button>
+              <button class="preset-btn" onclick="setParticle('proton')">Proton</button>
+              <button class="preset-btn" onclick="setParticle('neutron')">Neutron</button>
+              <button class="preset-btn" onclick="setParticle('alpha')">Alpha</button>
+              <button class="preset-btn" onclick="setParticle('baseball')">Baseball</button>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">⚡</span> Parameters</div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Kinetic Energy</label>
+                <span class="value-display" id="energy-val">10.0 eV</span>
+              </div>
+              <input type="range" id="energy-slider" min="0.1" max="1000" step="0.1" value="10">
+            </div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Velocity (% of c)</label>
+                <span class="value-display" id="velocity-val">0.1%</span>
+              </div>
+              <input type="range" id="velocity-slider" min="0.001" max="50" step="0.001" value="0.1">
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📊</span> Calculated Values</div>
+            <div class="readout">
+              <div class="readout-row"><span class="readout-label">de Broglie λ</span><span class="readout-value" id="data-lambda">0.388 nm</span></div>
+              <div class="readout-row"><span class="readout-label">Momentum (p)</span><span class="readout-value" id="data-momentum">1.71e-24 kg·m/s</span></div>
+              <div class="readout-row"><span class="readout-label">Particle Mass</span><span class="readout-value" id="data-mass">9.109e-31 kg</span></div>
+              <div class="readout-row"><span class="readout-label">Velocity</span><span class="readout-value" id="data-velocity">1.88e6 m/s</span></div>
+              <div class="readout-row"><span class="readout-label">Wave Number (k)</span><span class="readout-value" id="data-k">0 m⁻¹</span></div>
+              <div class="readout-row"><span class="readout-label">Phase Velocity</span><span class="readout-value" id="data-vp">0 m/s</span></div>
+              <div class="readout-row"><span class="readout-label">Group Velocity</span><span class="readout-value" id="data-vg">0 m/s</span></div>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📏</span> Scale Comparison</div>
+            <div class="readout">
+              <div class="readout-row"><span class="readout-label">Atom size</span><span class="readout-value">~0.1 nm</span></div>
+              <div class="readout-row"><span class="readout-label">Lattice spacing</span><span class="readout-value">~0.3 nm</span></div>
+              <div class="readout-row"><span class="readout-label">Visible light λ</span><span class="readout-value">400-700 nm</span></div>
+              <div class="readout-row"><span class="readout-label">Your particle λ</span><span class="readout-value" id="data-compare" style="color:var(--cyan)">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-ai">
+          <div id="ai-chat-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/ai-chat.js"></script>
+  <script>
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    let isPlaying = true, time = 0;
+    const h_planck = 6.626e-34, c = 3e8, eVJ = 1.602e-19;
+    const particles = {
+      electron: { mass: 9.109e-31, name: 'Electron', symbol: 'e⁻', color: '#00f5ff' },
+      proton: { mass: 1.673e-27, name: 'Proton', symbol: 'p⁺', color: '#ff006e' },
+      neutron: { mass: 1.675e-27, name: 'Neutron', symbol: 'n', color: '#a855f7' },
+      alpha: { mass: 6.644e-27, name: 'Alpha Particle', symbol: 'α', color: '#00ff88' },
+      baseball: { mass: 0.145, name: 'Baseball', symbol: '⚾', color: '#fbbf24' }
+    };
+    let params = { particle: 'electron', energy: 10, velocityPct: 0.1 };
+
+    function setupCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr; canvas.height = 450 * dpr;
+      canvas.style.width = rect.width + 'px'; canvas.style.height = '450px';
+      ctx.scale(dpr, dpr);
+    }
+
+    function calcValues() {
+      const p = particles[params.particle];
+      const v = params.velocityPct / 100 * c;
+      const momentum = p.mass * v;
+      const lambda = momentum > 0 ? h_planck / momentum : Infinity;
+      const E = 0.5 * p.mass * v * v;
+      const k = momentum > 0 ? 2 * Math.PI / lambda : 0;
+      const vp = v > 0 ? E / momentum : 0;
+      const vg = v;
+      return { lambda, momentum, v, E, k, vp, vg, mass: p.mass, name: p.name, color: p.color, symbol: p.symbol };
+    }
+
+    function draw() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+      const vals = calcValues();
+
+      // Grid
+      ctx.strokeStyle = 'rgba(0, 245, 255, 0.03)';
+      for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const midY = h * 0.4;
+      // Normalize wavelength for display
+      let dispLambda = Math.max(20, Math.min(200, vals.lambda * 1e9 * 50));
+      if (!isFinite(dispLambda)) dispLambda = 200;
+
+      // Draw matter wave
+      ctx.beginPath();
+      ctx.strokeStyle = vals.color;
+      ctx.lineWidth = 3;
+      const packetCenter = (time * 60) % (w * 2) - w * 0.3;
+      for (let x = 0; x < w; x++) {
+        const dx = x - packetCenter;
+        const envelope = Math.exp(-dx * dx / (2 * 120 * 120));
+        const wave = Math.sin((2 * Math.PI * x) / dispLambda - time * 4) * 60 * envelope;
+        const y = midY + wave;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = vals.color;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Envelope
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      for (let x = 0; x < w; x++) {
+        const dx = x - packetCenter;
+        const envelope = Math.exp(-dx * dx / (2 * 120 * 120)) * 60;
+        if (x === 0) ctx.moveTo(x, midY - envelope);
+        else ctx.lineTo(x, midY - envelope);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      for (let x = 0; x < w; x++) {
+        const dx = x - packetCenter;
+        const envelope = Math.exp(-dx * dx / (2 * 120 * 120)) * 60;
+        if (x === 0) ctx.moveTo(x, midY + envelope);
+        else ctx.lineTo(x, midY + envelope);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Wavelength indicator
+      const arrowY = midY + 90;
+      const arrowStart = w / 2 - dispLambda / 2;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(arrowStart, arrowY);
+      ctx.lineTo(arrowStart + dispLambda, arrowY);
+      ctx.stroke();
+      // Arrow tips
+      ctx.beginPath();
+      ctx.moveTo(arrowStart, arrowY - 5); ctx.lineTo(arrowStart, arrowY + 5);
+      ctx.moveTo(arrowStart + dispLambda, arrowY - 5); ctx.lineTo(arrowStart + dispLambda, arrowY + 5);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 14px Rajdhani';
+      ctx.textAlign = 'center';
+      const lambdaStr = vals.lambda < 1e-15 ? vals.lambda.toExponential(2) + ' m' :
+                        vals.lambda < 1e-9 ? (vals.lambda * 1e12).toFixed(2) + ' pm' :
+                        vals.lambda < 1e-6 ? (vals.lambda * 1e9).toFixed(3) + ' nm' :
+                        vals.lambda < 1 ? (vals.lambda * 1e6).toFixed(3) + ' μm' :
+                        vals.lambda.toExponential(2) + ' m';
+      ctx.fillText(`λ = ${lambdaStr}`, w / 2, arrowY - 10);
+
+      // Particle info
+      ctx.font = 'bold 16px Orbitron';
+      ctx.fillStyle = vals.color;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${vals.name} (${vals.symbol})`, w / 2, 30);
+      ctx.font = '13px Rajdhani';
+      ctx.fillStyle = '#9ca3c7';
+      ctx.fillText(`λ = h / p = h / (mv)`, w / 2, 50);
+
+      // Phase vs Group velocity visualization
+      const vizY = h * 0.78;
+      ctx.fillStyle = '#9ca3c7';
+      ctx.font = '12px Rajdhani';
+      ctx.textAlign = 'left';
+      ctx.fillText('Phase Velocity (vₚ) — Individual wave crests:', 30, vizY);
+      ctx.fillText('Group Velocity (vᵍ) — Wave packet envelope:', 30, vizY + 60);
+
+      // Phase velocity wave
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.6)';
+      ctx.lineWidth = 1.5;
+      for (let x = 30; x < w - 30; x++) {
+        const y = vizY + 25 + Math.sin(x * 0.08 - time * 6) * 15;
+        if (x === 30) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Group velocity packet
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.6)';
+      ctx.lineWidth = 1.5;
+      const gpCenter = ((time * 40) % (w - 60)) + 30;
+      for (let x = 30; x < w - 30; x++) {
+        const dx = x - gpCenter;
+        const env = Math.exp(-dx * dx / 3000);
+        const y = vizY + 85 + Math.sin(x * 0.08 - time * 6) * 15 * env;
+        if (x === 30) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Speed arrows
+      ctx.fillStyle = '#a855f7';
+      ctx.font = '11px Rajdhani';
+      ctx.textAlign = 'right';
+      ctx.fillText('vₚ = ' + (vals.vp > 0 ? vals.vp.toExponential(2) : '0') + ' m/s', w - 30, vizY + 18);
+      ctx.fillStyle = '#00ff88';
+      ctx.fillText('vᵍ = ' + vals.vg.toExponential(2) + ' m/s', w - 30, vizY + 78);
+
+      // Update readouts
+      document.getElementById('lambda-display').textContent = lambdaStr;
+      document.getElementById('momentum-display').textContent = vals.momentum.toExponential(3) + ' kg·m/s';
+      document.getElementById('data-lambda').textContent = lambdaStr;
+      document.getElementById('data-momentum').textContent = vals.momentum.toExponential(3) + ' kg·m/s';
+      document.getElementById('data-mass').textContent = vals.mass.toExponential(3) + ' kg';
+      document.getElementById('data-velocity').textContent = vals.v.toExponential(3) + ' m/s';
+      document.getElementById('data-k').textContent = vals.k.toExponential(3) + ' m⁻¹';
+      document.getElementById('data-vp').textContent = vals.vp > 0 ? vals.vp.toExponential(3) + ' m/s' : '—';
+      document.getElementById('data-vg').textContent = vals.vg.toExponential(3) + ' m/s';
+
+      const lnm = vals.lambda * 1e9;
+      let comp;
+      if (lnm < 0.01) comp = 'Sub-atomic (< nucleus)';
+      else if (lnm < 0.1) comp = '≈ Nuclear scale';
+      else if (lnm < 0.5) comp = '≈ Atomic scale!';
+      else if (lnm < 5) comp = '≈ Crystal lattice spacing';
+      else if (lnm < 400) comp = '< Visible light';
+      else if (lnm < 700) comp = '≈ Visible light range!';
+      else comp = '> Visible light';
+      document.getElementById('data-compare').textContent = comp;
+    }
+
+    function setParticle(type) {
+      params.particle = type;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function animate() {
+      if (isPlaying) time += 0.016;
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      setupCanvas();
+      document.getElementById('energy-slider').addEventListener('input', e => {
+        params.energy = parseFloat(e.target.value);
+        document.getElementById('energy-val').textContent = params.energy.toFixed(1) + ' eV';
+        const p = particles[params.particle];
+        const v = Math.sqrt(2 * params.energy * eVJ / p.mass);
+        params.velocityPct = (v / c) * 100;
+        document.getElementById('velocity-slider').value = params.velocityPct;
+        document.getElementById('velocity-val').textContent = params.velocityPct.toFixed(3) + '%';
+      });
+      document.getElementById('velocity-slider').addEventListener('input', e => {
+        params.velocityPct = parseFloat(e.target.value);
+        document.getElementById('velocity-val').textContent = params.velocityPct.toFixed(3) + '%';
+        const v = params.velocityPct / 100 * c;
+        const E = 0.5 * particles[params.particle].mass * v * v / eVJ;
+        document.getElementById('energy-val').textContent = E.toFixed(1) + ' eV';
+        document.getElementById('energy-slider').value = Math.min(1000, E);
+      });
+      document.getElementById('play-btn').addEventListener('click', () => { isPlaying = !isPlaying; document.getElementById('play-btn').textContent = isPlaying ? '⏸' : '▶'; });
+      document.getElementById('reset-btn').addEventListener('click', () => time = 0);
+      document.querySelectorAll('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+      animate();
+      aiChat = new AIChat('ai-chat-container', 'de Broglie Wavelength - Wave-Particle Duality, Phase and Group Velocity');
+    });
+    window.addEventListener('resize', setupCanvas);
+  </script>
+</body>
+</html>

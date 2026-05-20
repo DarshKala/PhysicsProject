@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar Cell Simulator | Quantum Physics Lab</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/simulation.css">
+</head>
+<body>
+  <div class="bg-grid"></div><div class="bg-glow"></div>
+  <div class="sim-page">
+    <header class="sim-header">
+      <div class="sim-header-left">
+        <a href="../index.html" class="back-btn">← Back</a>
+        <span class="sim-header-title">Solar Cell Simulator</span>
+        <span class="badge badge-cyan">Unit I</span>
+      </div>
+    </header>
+    <div class="sim-content">
+      <div class="sim-canvas-area">
+        <div class="canvas-container"><canvas id="sim-canvas"></canvas></div>
+        <div class="playback-controls">
+          <button class="play-btn" id="play-btn">▶</button>
+          <button class="reset-btn" id="reset-btn">↺</button>
+          <div class="playback-info" style="margin-left:16px;">
+            <span><span class="label">Voc:</span><span class="value" id="voc-display">0.6 V</span></span>
+            <span><span class="label">Isc:</span><span class="value" id="isc-display">33 mA/cm²</span></span>
+            <span><span class="label">η:</span><span class="value" id="eff-display">18%</span></span>
+          </div>
+        </div>
+        <div class="theory-section-below">
+          <h3>📚 Solar Cell — Photovoltaic Effect</h3>
+          <div class="theory-content">
+            <p>A solar cell is essentially a large-area PN junction diode. When photons with energy ≥ band gap hit the cell, they create electron-hole pairs. The built-in electric field at the junction separates these carriers, generating voltage and current.</p>
+            <span class="formula">I = Iₗ - I₀(e^(qV/nkT) - 1) where Iₗ = photogenerated current</span>
+            <h3>IV Characteristics of Solar Cell</h3>
+            <ul>
+              <li><strong>Isc (Short-circuit current):</strong> Maximum current when V = 0, proportional to light intensity</li>
+              <li><strong>Voc (Open-circuit voltage):</strong> Maximum voltage when I = 0, Voc = (nkT/q)ln(Iₗ/I₀ + 1)</li>
+              <li><strong>Fill Factor (FF):</strong> Ratio of max power to Isc × Voc, typically 0.7-0.85</li>
+              <li><strong>Efficiency (η):</strong> η = Pmax / Pin = (Voc × Isc × FF) / Pin</li>
+            </ul>
+            <div class="key-point">
+              <span class="icon">💡</span>
+              <span>Only photons with energy ≥ Eg can generate electron-hole pairs. Higher energy photons waste excess energy as heat (thermalization loss). This fundamentally limits single-junction solar cell efficiency to ~33% (Shockley-Queisser limit).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sim-sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="controls">⚙️ Controls</button>
+          <button class="sidebar-tab" data-tab="data">📊 IV Curve</button>
+          <button class="sidebar-tab" data-tab="ai">🤖 AI Tutor</button>
+        </div>
+        <div class="sidebar-panel active" id="panel-controls">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">☀️</span> Illumination</div>
+            <div class="control-row">
+              <div class="control-row-header"><label>Light Intensity</label><span class="value-display" id="light-val">1.0 Sun</span></div>
+              <input type="range" id="light-slider" min="0" max="3" step="0.1" value="1">
+            </div>
+            <div class="control-row">
+              <div class="control-row-header"><label>Wavelength (dominant)</label><span class="value-display" id="wave-val">550 nm</span></div>
+              <input type="range" id="wave-slider" min="300" max="900" step="10" value="550">
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🔋</span> Cell Properties</div>
+            <div class="control-row">
+              <div class="control-row-header"><label>Band Gap</label><span class="value-display" id="gap-val">1.1 eV (Si)</span></div>
+              <input type="range" id="gap-slider" min="0.5" max="3" step="0.1" value="1.1">
+            </div>
+            <div class="control-row">
+              <div class="control-row-header"><label>Temperature</label><span class="value-display" id="temp-val">300 K</span></div>
+              <input type="range" id="temp-slider" min="250" max="400" step="5" value="300">
+            </div>
+            <div class="control-row">
+              <div class="control-row-header"><label>Load Resistance (Ω)</label><span class="value-display" id="load-val">10 Ω</span></div>
+              <input type="range" id="load-slider" min="0.1" max="100" step="0.1" value="10">
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📊</span> Output</div>
+            <div class="readout">
+              <div class="readout-row"><span class="readout-label">Open Circuit Voltage</span><span class="readout-value" id="data-voc">0.60 V</span></div>
+              <div class="readout-row"><span class="readout-label">Short Circuit Current</span><span class="readout-value" id="data-isc">33.0 mA/cm²</span></div>
+              <div class="readout-row"><span class="readout-label">Max Power</span><span class="readout-value" id="data-pmax">0 mW/cm²</span></div>
+              <div class="readout-row"><span class="readout-label">Fill Factor</span><span class="readout-value" id="data-ff">0.80</span></div>
+              <div class="readout-row"><span class="readout-label">Efficiency</span><span class="readout-value" id="data-eff">18.0%</span></div>
+              <div class="readout-row"><span class="readout-label">Operating Point</span><span class="readout-value" id="data-op">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-data">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📈</span> IV & Power Curve</div>
+            <canvas id="iv-canvas" width="280" height="280" style="width:100%;border:1px solid rgba(0,245,255,0.1);border-radius:8px;background:var(--bg-deep);"></canvas>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-ai">
+          <div id="ai-chat-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/ai-chat.js"></script>
+  <script>
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    const ivCanvas = document.getElementById('iv-canvas');
+    const ivCtx = ivCanvas.getContext('2d');
+    let isPlaying = true, time = 0;
+    let params = { light: 1, wavelength: 550, bandGap: 1.1, temperature: 300, loadR: 10 };
+    let photons = [];
+
+    function setupCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr; canvas.height = 450 * dpr;
+      canvas.style.width = rect.width + 'px'; canvas.style.height = '450px';
+      ctx.scale(dpr, dpr);
+    }
+
+    function wavelengthToColor(nm) {
+      let r, g, b;
+      if (nm < 380) { r = 0.4; g = 0; b = 0.4; }
+      else if (nm < 440) { r = -(nm - 440) / 60; g = 0; b = 1; }
+      else if (nm < 490) { r = 0; g = (nm - 440) / 50; b = 1; }
+      else if (nm < 510) { r = 0; g = 1; b = -(nm - 510) / 20; }
+      else if (nm < 580) { r = (nm - 510) / 70; g = 1; b = 0; }
+      else if (nm < 645) { r = 1; g = -(nm - 645) / 65; b = 0; }
+      else { r = 1; g = 0; b = 0; }
+      return `rgb(${Math.floor(r * 255)},${Math.floor(g * 255)},${Math.floor(b * 255)})`;
+    }
+
+    function calcSolar() {
+      const kT = 8.617e-5 * params.temperature;
+      const Isc = 33 * params.light; // mA/cm²
+      const I0 = 1e-10;
+      const Voc = kT * Math.log(Isc / I0 + 1);
+      const FF = 0.80 - (params.temperature - 300) * 0.001;
+      const Pmax = Voc * Isc * FF;
+      const Pin = 100 * params.light; // mW/cm²
+      const eff = Pin > 0 ? (Pmax / Pin) * 100 : 0;
+      return { Isc, Voc, I0, FF, Pmax, eff, kT };
+    }
+
+    function solarIV(V, Isc, I0, kT) {
+      return Isc - I0 * (Math.exp(V / kT) - 1);
+    }
+
+    function draw() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+      const solar = calcSolar();
+
+      // Sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.3);
+      skyGrad.addColorStop(0, `rgba(251, 191, 36, ${0.1 * params.light})`);
+      skyGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h * 0.3);
+
+      // Sun
+      const sunX = w * 0.8, sunY = 50;
+      const sunR = 25 + Math.sin(time * 2) * 3;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(251, 191, 36, ${0.3 * params.light})`;
+      ctx.fill();
+      ctx.shadowBlur = 30 * params.light;
+      ctx.shadowColor = '#fbbf24';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Solar cell body
+      const cellX = w * 0.15, cellY = h * 0.35, cellW = w * 0.55, cellH = h * 0.25;
+      ctx.fillStyle = 'rgba(30, 58, 138, 0.6)';
+      ctx.fillRect(cellX, cellY, cellW, cellH);
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cellX, cellY, cellW, cellH);
+
+      // Grid lines on cell
+      ctx.strokeStyle = 'rgba(192, 192, 192, 0.3)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cellX + (cellW / 6) * i, cellY);
+        ctx.lineTo(cellX + (cellW / 6) * i, cellY + cellH);
+        ctx.stroke();
+      }
+
+      // N-type and P-type labels
+      ctx.fillStyle = '#00f5ff';
+      ctx.font = '12px Rajdhani';
+      ctx.textAlign = 'center';
+      ctx.fillText('N-type', cellX + cellW / 2, cellY + 20);
+      ctx.fillStyle = '#ff006e';
+      ctx.fillText('P-type', cellX + cellW / 2, cellY + cellH - 8);
+
+      // Junction line
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(cellX, cellY + cellH * 0.4);
+      ctx.lineTo(cellX + cellW, cellY + cellH * 0.4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '10px Rajdhani';
+      ctx.textAlign = 'right';
+      ctx.fillText('PN Junction', cellX + cellW - 5, cellY + cellH * 0.4 - 5);
+
+      // Photons
+      if (isPlaying && params.light > 0) {
+        if (Math.random() < params.light * 0.15) {
+          photons.push({
+            x: cellX + Math.random() * cellW,
+            y: 0,
+            vy: 2 + Math.random() * 2,
+            absorbed: false,
+            color: wavelengthToColor(params.wavelength)
+          });
+        }
+      }
+
+      const photonEnergy = 1240 / params.wavelength; // eV, from E = hc/λ
+      const canAbsorb = photonEnergy >= params.bandGap;
+
+      photons = photons.filter(p => {
+        if (isPlaying) {
+          p.y += p.vy;
+          if (!p.absorbed && p.y >= cellY && canAbsorb) {
+            p.absorbed = true;
+            return true;
+          }
+        }
+        // Draw photon
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = p.absorbed ? '#00ff88' : p.color;
+        ctx.fill();
+        if (!p.absorbed) {
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = p.color;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // If absorbed, show electron-hole pair creation
+        if (p.absorbed) {
+          // Electron going up (to N-type)
+          const ey = p.y - (time * 30) % 50;
+          if (ey > cellY) {
+            ctx.beginPath();
+            ctx.arc(p.x - 5, ey, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#00f5ff';
+            ctx.fill();
+          }
+          // Hole going down (to P-type)
+          const hy = p.y + (time * 25) % 50;
+          if (hy < cellY + cellH) {
+            ctx.beginPath();
+            ctx.arc(p.x + 5, hy, 3, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ff006e';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+
+        return p.y < h && (!p.absorbed || (time * 30) % 50 < 45);
+      });
+
+      // If photon energy < band gap, show "reflected"
+      if (!canAbsorb) {
+        ctx.fillStyle = '#ff006e';
+        ctx.font = 'bold 12px Rajdhani';
+        ctx.textAlign = 'center';
+        ctx.fillText(`⚠ Photon energy (${photonEnergy.toFixed(2)} eV) < Band gap (${params.bandGap.toFixed(1)} eV)`, cellX + cellW / 2, cellY - 20);
+        ctx.fillText('Photons pass through — no absorption!', cellX + cellW / 2, cellY - 5);
+      }
+
+      // External circuit
+      const circX = cellX + cellW + 30;
+      const circTop = cellY + 10;
+      const circBot = cellY + cellH - 10;
+      const loadX = circX + 60;
+
+      ctx.strokeStyle = '#00ff88';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cellX + cellW, circTop);
+      ctx.lineTo(loadX, circTop);
+      ctx.lineTo(loadX, circBot);
+      ctx.lineTo(cellX + cellW, circBot);
+      ctx.stroke();
+
+      // Load resistor symbol
+      const rY = (circTop + circBot) / 2;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(loadX, rY - 20);
+      for (let i = 0; i < 6; i++) {
+        ctx.lineTo(loadX + (i % 2 === 0 ? 10 : -10), rY - 20 + (i + 1) * 6.67);
+      }
+      ctx.lineTo(loadX, rY + 20);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '11px JetBrains Mono';
+      ctx.textAlign = 'left';
+      ctx.fillText(`R = ${params.loadR.toFixed(1)} Ω`, loadX + 15, rY);
+
+      // Current arrow
+      if (params.light > 0 && canAbsorb) {
+        const arrowPhase = (time * 3) % 1;
+        ctx.fillStyle = '#00ff88';
+        ctx.beginPath();
+        const ay = circTop + (circBot - circTop) * arrowPhase;
+        ctx.moveTo(loadX + 4, ay - 6);
+        ctx.lineTo(loadX + 4, ay + 6);
+        ctx.lineTo(loadX + 10, ay);
+        ctx.fill();
+        ctx.font = '11px Rajdhani';
+        ctx.textAlign = 'center';
+        ctx.fillText('I ↓', loadX + 20, rY + 35);
+      }
+
+      // Voltage + / - labels
+      ctx.font = 'bold 14px monospace';
+      ctx.fillStyle = '#ff006e';
+      ctx.textAlign = 'center';
+      ctx.fillText('+', cellX + cellW + 10, circBot + 5);
+      ctx.fillStyle = '#00f5ff';
+      ctx.fillText('−', cellX + cellW + 10, circTop + 5);
+
+      // Output display
+      ctx.font = 'bold 14px Orbitron';
+      ctx.fillStyle = '#00ff88';
+      ctx.textAlign = 'center';
+      ctx.fillText(`η = ${solar.eff.toFixed(1)}%  |  Pmax = ${solar.Pmax.toFixed(1)} mW/cm²`, w / 2, h - 15);
+
+      // Update readouts
+      document.getElementById('voc-display').textContent = solar.Voc.toFixed(3) + ' V';
+      document.getElementById('isc-display').textContent = solar.Isc.toFixed(1) + ' mA/cm²';
+      document.getElementById('eff-display').textContent = solar.eff.toFixed(1) + '%';
+      document.getElementById('data-voc').textContent = solar.Voc.toFixed(3) + ' V';
+      document.getElementById('data-isc').textContent = solar.Isc.toFixed(1) + ' mA/cm²';
+      document.getElementById('data-pmax').textContent = solar.Pmax.toFixed(1) + ' mW/cm²';
+      document.getElementById('data-ff').textContent = solar.FF.toFixed(3);
+      document.getElementById('data-eff').textContent = solar.eff.toFixed(1) + '%';
+      const Vop = solar.Voc * 0.8;
+      const Iop = solarIV(Vop, solar.Isc, solar.I0, solar.kT);
+      document.getElementById('data-op').textContent = `${Vop.toFixed(2)}V, ${Math.max(0, Iop).toFixed(1)}mA`;
+    }
+
+    function drawIV() {
+      const w = 280, h = 280;
+      const margin = { top: 20, right: 15, bottom: 35, left: 45 };
+      const gw = w - margin.left - margin.right;
+      const gh = h - margin.top - margin.bottom;
+      const solar = calcSolar();
+      ivCtx.clearRect(0, 0, w, h);
+      ivCtx.fillStyle = 'rgba(6, 6, 32, 0.8)';
+      ivCtx.fillRect(0, 0, w, h);
+
+      // Axes
+      ivCtx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ivCtx.lineWidth = 1;
+      ivCtx.beginPath();
+      ivCtx.moveTo(margin.left, margin.top);
+      ivCtx.lineTo(margin.left, h - margin.bottom);
+      ivCtx.lineTo(w - margin.right, h - margin.bottom);
+      ivCtx.stroke();
+
+      ivCtx.fillStyle = '#9ca3c7';
+      ivCtx.font = '10px Rajdhani';
+      ivCtx.textAlign = 'center';
+      ivCtx.fillText('Voltage (V)', w / 2, h - 8);
+      ivCtx.save();
+      ivCtx.translate(12, h / 2);
+      ivCtx.rotate(-Math.PI / 2);
+      ivCtx.fillText('Current (mA/cm²) / Power', 0, 0);
+      ivCtx.restore();
+
+      const Vmax = Math.max(solar.Voc * 1.2, 0.8);
+
+      // IV curve
+      ivCtx.beginPath();
+      ivCtx.strokeStyle = '#00f5ff';
+      ivCtx.lineWidth = 2;
+      for (let i = 0; i <= gw; i++) {
+        const V = (i / gw) * Vmax;
+        let I = solarIV(V, solar.Isc, solar.I0, solar.kT);
+        I = Math.max(0, I);
+        const px = margin.left + i;
+        const py = h - margin.bottom - (I / (solar.Isc * 1.1)) * gh;
+        if (i === 0) ivCtx.moveTo(px, py);
+        else ivCtx.lineTo(px, py);
+      }
+      ivCtx.stroke();
+
+      // Power curve
+      ivCtx.beginPath();
+      ivCtx.strokeStyle = '#ff006e';
+      ivCtx.lineWidth = 1.5;
+      ivCtx.setLineDash([4, 3]);
+      let maxP = 0;
+      for (let i = 0; i <= gw; i++) {
+        const V = (i / gw) * Vmax;
+        let I = solarIV(V, solar.Isc, solar.I0, solar.kT);
+        I = Math.max(0, I);
+        const P = V * I;
+        if (P > maxP) maxP = P;
+        const px = margin.left + i;
+        const py = h - margin.bottom - (P / (solar.Isc * Vmax * 0.5)) * gh * 0.5;
+        if (i === 0) ivCtx.moveTo(px, py);
+        else ivCtx.lineTo(px, py);
+      }
+      ivCtx.stroke();
+      ivCtx.setLineDash([]);
+
+      // Operating point
+      const Vop = solar.Voc * 0.78;
+      const Iop = Math.max(0, solarIV(Vop, solar.Isc, solar.I0, solar.kT));
+      const opx = margin.left + (Vop / Vmax) * gw;
+      const opy = h - margin.bottom - (Iop / (solar.Isc * 1.1)) * gh;
+      ivCtx.beginPath();
+      ivCtx.arc(opx, opy, 5, 0, Math.PI * 2);
+      ivCtx.fillStyle = '#00ff88';
+      ivCtx.fill();
+      ivCtx.shadowBlur = 10;
+      ivCtx.shadowColor = '#00ff88';
+      ivCtx.fill();
+      ivCtx.shadowBlur = 0;
+
+      // Max power rectangle
+      ivCtx.fillStyle = 'rgba(0, 255, 136, 0.08)';
+      ivCtx.fillRect(margin.left, opy, opx - margin.left, h - margin.bottom - opy);
+      ivCtx.strokeStyle = 'rgba(0, 255, 136, 0.3)';
+      ivCtx.lineWidth = 1;
+      ivCtx.strokeRect(margin.left, opy, opx - margin.left, h - margin.bottom - opy);
+
+      // Legend
+      ivCtx.font = '9px Rajdhani';
+      ivCtx.fillStyle = '#00f5ff';
+      ivCtx.textAlign = 'left';
+      ivCtx.fillText('── I-V Curve', margin.left + 5, margin.top + 12);
+      ivCtx.fillStyle = '#ff006e';
+      ivCtx.fillText('--- Power Curve', margin.left + 5, margin.top + 25);
+      ivCtx.fillStyle = '#00ff88';
+      ivCtx.fillText('● Max Power Point', margin.left + 5, margin.top + 38);
+    }
+
+    function animate() {
+      if (isPlaying) time += 0.016;
+      draw(); drawIV();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      setupCanvas();
+      document.getElementById('light-slider').addEventListener('input', e => { params.light = parseFloat(e.target.value); document.getElementById('light-val').textContent = params.light.toFixed(1) + ' Sun'; });
+      document.getElementById('wave-slider').addEventListener('input', e => { params.wavelength = parseInt(e.target.value); document.getElementById('wave-val').textContent = params.wavelength + ' nm'; });
+      document.getElementById('gap-slider').addEventListener('input', e => { params.bandGap = parseFloat(e.target.value); document.getElementById('gap-val').textContent = params.bandGap.toFixed(1) + ' eV'; });
+      document.getElementById('temp-slider').addEventListener('input', e => { params.temperature = parseInt(e.target.value); document.getElementById('temp-val').textContent = params.temperature + ' K'; });
+      document.getElementById('load-slider').addEventListener('input', e => { params.loadR = parseFloat(e.target.value); document.getElementById('load-val').textContent = params.loadR.toFixed(1) + ' Ω'; });
+      document.getElementById('play-btn').addEventListener('click', () => { isPlaying = !isPlaying; document.getElementById('play-btn').textContent = isPlaying ? '⏸' : '▶'; });
+      document.getElementById('reset-btn').addEventListener('click', () => { time = 0; photons = []; });
+      document.querySelectorAll('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+      animate();
+      aiChat = new AIChat('ai-chat-container', 'Solar Cell - Photovoltaic Effect, IV Characteristics, Efficiency');
+    });
+    window.addEventListener('resize', setupCanvas);
+  </script>
+</body>
+</html>

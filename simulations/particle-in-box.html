@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Particle in a Box | Quantum Physics Lab</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/simulation.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="sim-page">
+    <header class="sim-header">
+      <div class="sim-header-left">
+        <a href="../index.html" class="back-btn">← Back</a>
+        <span class="sim-header-title">Particle in a Box</span>
+        <span class="badge badge-purple">Unit II</span>
+      </div>
+      <div class="sim-header-right"><span class="badge badge-cyan">Interactive</span></div>
+    </header>
+    <div class="sim-content">
+      <div class="sim-canvas-area">
+        <div class="canvas-container">
+          <canvas id="sim-canvas"></canvas>
+          <div class="canvas-overlay"><span class="badge badge-green" id="status-badge">● Running</span></div>
+        </div>
+        <div class="playback-controls">
+          <button class="play-btn" id="play-btn">▶</button>
+          <button class="reset-btn" id="reset-btn">↺</button>
+          <div class="speed-control">
+            <span>Speed</span>
+            <input type="range" id="speed-slider" min="0.1" max="3" step="0.1" value="1">
+            <span class="speed-value" id="speed-value">1.0x</span>
+          </div>
+          <div class="playback-info">
+            <span><span class="label">State n=</span><span class="value" id="n-display">1</span></span>
+            <span><span class="label">E=</span><span class="value" id="energy-display">0 eV</span></span>
+          </div>
+        </div>
+        <div class="theory-section-below">
+          <h3>📚 Particle in an Infinite Potential Well</h3>
+          <div class="theory-content">
+            <p>A particle confined in a box of length <strong>L</strong> with infinitely high walls can only have specific <strong>quantized</strong> energy levels. This is one of the most fundamental results of quantum mechanics.</p>
+            <h3>Energy Eigenvalues</h3>
+            <span class="formula">Eₙ = n²π²ℏ² / (2mL²) = n²h² / (8mL²)</span>
+            <h3>Wave Functions</h3>
+            <span class="formula">ψₙ(x) = √(2/L) · sin(nπx/L)</span>
+            <div class="key-point">
+              <span class="icon">💡</span>
+              <span>The lowest energy state (n=1) has <strong>non-zero energy</strong> called the <strong>zero-point energy</strong>. A quantum particle can never be truly at rest — this is a direct consequence of the uncertainty principle!</span>
+            </div>
+            <h3>Key Observations</h3>
+            <ul>
+              <li>Energy levels scale as <strong>n²</strong> — higher states have quadratically more energy</li>
+              <li>Wave function has <strong>n-1 nodes</strong> (zero crossings inside the box)</li>
+              <li>Probability density |ψ|² shows where the particle is most likely to be found</li>
+              <li>At walls (x=0 and x=L), ψ = 0 (boundary conditions)</li>
+              <li>Smaller box → Higher energy levels (quantum confinement)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sim-sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="controls">⚙️ Controls</button>
+          <button class="sidebar-tab" data-tab="data">📊 Data</button>
+          <button class="sidebar-tab" data-tab="ai">🤖 AI Tutor</button>
+        </div>
+        <div class="sidebar-panel active" id="panel-controls">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🔢</span> Quantum State</div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Quantum Number (n)</label>
+                <span class="value-display" id="n-val">1</span>
+              </div>
+              <input type="range" id="n-slider" min="1" max="8" step="1" value="1">
+            </div>
+            <div class="preset-group">
+              <button class="preset-btn active" onclick="setN(1)">n=1 Ground</button>
+              <button class="preset-btn" onclick="setN(2)">n=2</button>
+              <button class="preset-btn" onclick="setN(3)">n=3</button>
+              <button class="preset-btn" onclick="setN(4)">n=4</button>
+              <button class="preset-btn" onclick="setN(5)">n=5</button>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📦</span> Box Properties</div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Box Width (L)</label>
+                <span class="value-display" id="box-val">1.0 nm</span>
+              </div>
+              <input type="range" id="box-slider" min="0.2" max="3" step="0.1" value="1">
+            </div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Particle Mass</label>
+                <span class="value-display" id="mass-val">1.0 mₑ</span>
+              </div>
+              <input type="range" id="mass-slider" min="0.1" max="5" step="0.1" value="1">
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">👁️</span> Display</div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-psi" checked style="accent-color:var(--cyan);"> 
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Wave Function ψ(x)</span>
+              </label>
+            </div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-prob" checked style="accent-color:var(--magenta);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Probability |ψ|²</span>
+              </label>
+            </div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-energy-levels" checked style="accent-color:var(--neon-green);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Energy Level Diagram</span>
+              </label>
+            </div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-superposition" style="accent-color:var(--gold);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Superposition Mode</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-data">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📊</span> Energy Levels</div>
+            <div class="readout" id="energy-readout"></div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📐</span> Properties</div>
+            <div class="readout">
+              <div class="readout-row">
+                <span class="readout-label">Nodes</span>
+                <span class="readout-value" id="data-nodes">0</span>
+              </div>
+              <div class="readout-row">
+                <span class="readout-label">Zero-point Energy</span>
+                <span class="readout-value" id="data-zpe">0 eV</span>
+              </div>
+              <div class="readout-row">
+                <span class="readout-label">de Broglie λ</span>
+                <span class="readout-value" id="data-lambda">0 nm</span>
+              </div>
+              <div class="readout-row">
+                <span class="readout-label">Momentum</span>
+                <span class="readout-value" id="data-momentum">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-ai">
+          <div id="ai-chat-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/ai-chat.js"></script>
+  <script>
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    let isPlaying = true, speed = 1, time = 0;
+
+    let params = { n: 1, boxWidth: 1, mass: 1, showPsi: true, showProb: true, showEnergyLevels: true, showSuperposition: false };
+
+    const hbar = 1.055e-34, me = 9.109e-31, eVJ = 1.602e-19;
+
+    function setupCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = 450 * dpr;
+      canvas.style.width = rect.width + 'px';
+      canvas.style.height = '450px';
+      ctx.scale(dpr, dpr);
+    }
+
+    function calcEnergy(n, L, m) {
+      const Lm = L * 1e-9;
+      const mass = m * me;
+      return (n * n * Math.PI * Math.PI * hbar * hbar) / (2 * mass * Lm * Lm) / eVJ;
+    }
+
+    function draw() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(0, 245, 255, 0.03)';
+      ctx.lineWidth = 0.5;
+      for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const margin = 80;
+      const energyPanelW = params.showEnergyLevels ? 180 : 0;
+      const boxLeft = margin;
+      const boxRight = w - margin - energyPanelW;
+      const boxW = boxRight - boxLeft;
+      const midY = h * 0.45;
+      const amp = h * 0.25;
+
+      // Box walls
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 4;
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = '#a855f7';
+      ctx.beginPath();
+      ctx.moveTo(boxLeft, 30);
+      ctx.lineTo(boxLeft, h - 30);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(boxRight, 30);
+      ctx.lineTo(boxRight, h - 30);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // V = ∞ labels
+      ctx.fillStyle = '#a855f7';
+      ctx.font = '13px Rajdhani';
+      ctx.textAlign = 'center';
+      ctx.fillText('V = ∞', boxLeft, 22);
+      ctx.fillText('V = ∞', boxRight, 22);
+      ctx.fillText('V = 0', (boxLeft + boxRight) / 2, h - 12);
+
+      // Potential walls (shaded regions)
+      const wallGrad1 = ctx.createLinearGradient(0, 0, boxLeft, 0);
+      wallGrad1.addColorStop(0, 'rgba(168, 85, 247, 0.15)');
+      wallGrad1.addColorStop(1, 'rgba(168, 85, 247, 0.02)');
+      ctx.fillStyle = wallGrad1;
+      ctx.fillRect(0, 30, boxLeft, h - 60);
+      const wallGrad2 = ctx.createLinearGradient(boxRight, 0, w - energyPanelW, 0);
+      wallGrad2.addColorStop(0, 'rgba(168, 85, 247, 0.02)');
+      wallGrad2.addColorStop(1, 'rgba(168, 85, 247, 0.15)');
+      ctx.fillStyle = wallGrad2;
+      ctx.fillRect(boxRight, 30, w - energyPanelW - boxRight, h - 60);
+
+      // Draw wave function
+      if (params.showPsi) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#00f5ff';
+        ctx.lineWidth = 2.5;
+        for (let px = boxLeft; px <= boxRight; px++) {
+          const x = (px - boxLeft) / boxW;
+          let psi;
+          if (params.showSuperposition) {
+            psi = 0;
+            for (let ni = 1; ni <= params.n; ni++) {
+              const En = calcEnergy(ni, params.boxWidth, params.mass);
+              const omega = En * eVJ / hbar;
+              psi += (1 / Math.sqrt(params.n)) * Math.sin(ni * Math.PI * x) * Math.cos(omega * time * 1e-15);
+            }
+          } else {
+            const En = calcEnergy(params.n, params.boxWidth, params.mass);
+            const omega = En * eVJ / hbar;
+            psi = Math.sin(params.n * Math.PI * x) * Math.cos(omega * time * 1e-15);
+          }
+          const y = midY - psi * amp;
+          if (px === boxLeft) ctx.moveTo(px, y);
+          else ctx.lineTo(px, y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#00f5ff';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Label
+        ctx.fillStyle = '#00f5ff';
+        ctx.font = '12px Rajdhani';
+        ctx.textAlign = 'left';
+        ctx.fillText('ψ(x) Wave Function', boxLeft + 10, midY - amp - 10);
+      }
+
+      // Draw probability density
+      if (params.showProb) {
+        const probY = h * 0.78;
+        const probAmp = h * 0.15;
+
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255, 0, 110, 0.12)';
+        ctx.moveTo(boxLeft, probY);
+        for (let px = boxLeft; px <= boxRight; px++) {
+          const x = (px - boxLeft) / boxW;
+          let prob;
+          if (params.showSuperposition) {
+            let psi = 0;
+            for (let ni = 1; ni <= params.n; ni++) {
+              const En = calcEnergy(ni, params.boxWidth, params.mass);
+              const omega = En * eVJ / hbar;
+              psi += (1 / Math.sqrt(params.n)) * Math.sin(ni * Math.PI * x) * Math.cos(omega * time * 1e-15);
+            }
+            prob = psi * psi;
+          } else {
+            prob = Math.pow(Math.sin(params.n * Math.PI * x), 2);
+          }
+          const y = probY - prob * probAmp;
+          ctx.lineTo(px, y);
+        }
+        ctx.lineTo(boxRight, probY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Outline
+        ctx.beginPath();
+        ctx.strokeStyle = '#ff006e';
+        ctx.lineWidth = 2;
+        for (let px = boxLeft; px <= boxRight; px++) {
+          const x = (px - boxLeft) / boxW;
+          let prob;
+          if (params.showSuperposition) {
+            let psi = 0;
+            for (let ni = 1; ni <= params.n; ni++) {
+              const En = calcEnergy(ni, params.boxWidth, params.mass);
+              const omega = En * eVJ / hbar;
+              psi += (1 / Math.sqrt(params.n)) * Math.sin(ni * Math.PI * x) * Math.cos(omega * time * 1e-15);
+            }
+            prob = psi * psi;
+          } else {
+            prob = Math.pow(Math.sin(params.n * Math.PI * x), 2);
+          }
+          const y = probY - prob * probAmp;
+          if (px === boxLeft) ctx.moveTo(px, y);
+          else ctx.lineTo(px, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff006e';
+        ctx.font = '12px Rajdhani';
+        ctx.textAlign = 'left';
+        ctx.fillText('|ψ|² Probability Density', boxLeft + 10, probY + 18);
+      }
+
+      // Energy level diagram
+      if (params.showEnergyLevels) {
+        const elLeft = w - energyPanelW + 20;
+        const elRight = w - 20;
+        const elTop = 50;
+        const elBottom = h - 40;
+        const elH = elBottom - elTop;
+
+        // Panel background
+        ctx.fillStyle = 'rgba(6, 6, 32, 0.5)';
+        ctx.fillRect(elLeft - 10, elTop - 20, energyPanelW - 10, elH + 30);
+        ctx.strokeStyle = 'rgba(0, 245, 255, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(elLeft - 10, elTop - 20, energyPanelW - 10, elH + 30);
+
+        ctx.fillStyle = '#00f5ff';
+        ctx.font = '11px Orbitron';
+        ctx.textAlign = 'center';
+        ctx.fillText('ENERGY LEVELS', (elLeft + elRight) / 2, elTop - 5);
+
+        const maxN = 6;
+        const E1 = calcEnergy(1, params.boxWidth, params.mass);
+        const Emax = calcEnergy(maxN, params.boxWidth, params.mass);
+
+        for (let ni = 1; ni <= maxN; ni++) {
+          const En = calcEnergy(ni, params.boxWidth, params.mass);
+          const frac = (ni * ni) / (maxN * maxN);
+          const y = elBottom - frac * (elH - 20);
+
+          const isActive = ni === params.n;
+          ctx.strokeStyle = isActive ? '#00ff88' : 'rgba(0, 245, 255, 0.3)';
+          ctx.lineWidth = isActive ? 3 : 1;
+
+          if (isActive) {
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#00ff88';
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(elLeft + 5, y);
+          ctx.lineTo(elRight - 35, y);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          ctx.fillStyle = isActive ? '#00ff88' : '#6b7194';
+          ctx.font = isActive ? 'bold 11px JetBrains Mono' : '10px JetBrains Mono';
+          ctx.textAlign = 'left';
+          ctx.fillText(`n=${ni}`, elLeft + 5, y - 5);
+          ctx.textAlign = 'right';
+          ctx.fillText(En.toFixed(2), elRight - 5, y - 5);
+          ctx.font = '8px JetBrains Mono';
+          ctx.fillText('eV', elRight - 5, y + 8);
+        }
+      }
+
+      // Current state info
+      const En = calcEnergy(params.n, params.boxWidth, params.mass);
+      ctx.fillStyle = '#00ff88';
+      ctx.font = 'bold 15px Orbitron';
+      ctx.textAlign = 'center';
+      ctx.fillText(`n = ${params.n}    E = ${En.toFixed(3)} eV`, (boxLeft + boxRight) / 2, 45);
+    }
+
+    function updateData() {
+      const En = calcEnergy(params.n, params.boxWidth, params.mass);
+      const E1 = calcEnergy(1, params.boxWidth, params.mass);
+      document.getElementById('energy-display').textContent = En.toFixed(3) + ' eV';
+      document.getElementById('n-display').textContent = params.n;
+      document.getElementById('data-nodes').textContent = params.n - 1;
+      document.getElementById('data-zpe').textContent = E1.toFixed(4) + ' eV';
+      document.getElementById('data-lambda').textContent = (2 * params.boxWidth / params.n).toFixed(3) + ' nm';
+      const p = params.n * Math.PI * hbar / (params.boxWidth * 1e-9);
+      document.getElementById('data-momentum').textContent = p.toExponential(3) + ' kg·m/s';
+
+      // Energy readout table
+      let html = '';
+      for (let ni = 1; ni <= Math.min(params.n + 2, 8); ni++) {
+        const e = calcEnergy(ni, params.boxWidth, params.mass);
+        const active = ni === params.n;
+        html += `<div class="readout-row" style="${active ? 'background:rgba(0,255,136,0.05);' : ''}">
+          <span class="readout-label" style="${active ? 'color:var(--neon-green);font-weight:700;' : ''}">E${ni} (n=${ni})</span>
+          <span class="readout-value" style="${active ? 'color:var(--neon-green);' : ''}">${e.toFixed(4)} eV</span>
+        </div>`;
+      }
+      document.getElementById('energy-readout').innerHTML = html;
+    }
+
+    function animate() {
+      if (isPlaying) time += 0.016 * speed;
+      draw();
+      updateData();
+      requestAnimationFrame(animate);
+    }
+
+    function setN(n) {
+      params.n = n;
+      document.getElementById('n-slider').value = n;
+      document.getElementById('n-val').textContent = n;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    window.addEventListener('load', () => {
+      setupCanvas();
+
+      document.getElementById('n-slider').addEventListener('input', e => { params.n = parseInt(e.target.value); document.getElementById('n-val').textContent = params.n; });
+      document.getElementById('box-slider').addEventListener('input', e => { params.boxWidth = parseFloat(e.target.value); document.getElementById('box-val').textContent = params.boxWidth.toFixed(1) + ' nm'; });
+      document.getElementById('mass-slider').addEventListener('input', e => { params.mass = parseFloat(e.target.value); document.getElementById('mass-val').textContent = params.mass.toFixed(1) + ' mₑ'; });
+      document.getElementById('show-psi').addEventListener('change', e => params.showPsi = e.target.checked);
+      document.getElementById('show-prob').addEventListener('change', e => params.showProb = e.target.checked);
+      document.getElementById('show-energy-levels').addEventListener('change', e => params.showEnergyLevels = e.target.checked);
+      document.getElementById('show-superposition').addEventListener('change', e => params.showSuperposition = e.target.checked);
+      document.getElementById('play-btn').addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        document.getElementById('play-btn').textContent = isPlaying ? '⏸' : '▶';
+        document.getElementById('play-btn').classList.toggle('paused', !isPlaying);
+        document.getElementById('status-badge').textContent = isPlaying ? '● Running' : '⏸ Paused';
+      });
+      document.getElementById('reset-btn').addEventListener('click', () => { time = 0; });
+      document.getElementById('speed-slider').addEventListener('input', e => { speed = parseFloat(e.target.value); document.getElementById('speed-value').textContent = speed.toFixed(1) + 'x'; });
+      document.querySelectorAll('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      animate();
+      aiChat = new AIChat('ai-chat-container', 'Particle in a Box (Infinite Potential Well) - Quantized Energy Levels and Wave Functions');
+    });
+    window.addEventListener('resize', setupCanvas);
+  </script>
+</body>
+</html>

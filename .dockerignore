@@ -1,0 +1,18 @@
+# Ignore git folder
+.git
+.gitignore
+
+# Ignore Docker files
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Ignore documentation and backups
+readme.md
+zipjs.zip
+.gemini/
+.idea/
+.vscode/
+*.webp
+*.png
+node_modules/

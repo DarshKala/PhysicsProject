@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nano Surface-to-Volume Ratio | Quantum Physics Lab</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/simulation.css">
+</head>
+<body>
+  <div class="bg-grid"></div><div class="bg-glow"></div>
+  <div class="sim-page">
+    <header class="sim-header">
+      <div class="sim-header-left">
+        <a href="../index.html" class="back-btn">← Back</a>
+        <span class="sim-header-title">Nano Surface-to-Volume Ratio</span>
+        <span class="badge badge-green" style="color:var(--neon-green);border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.1);">Unit IV</span>
+      </div>
+    </header>
+    <div class="sim-content">
+      <div class="sim-canvas-area">
+        <div class="canvas-container"><canvas id="sim-canvas"></canvas></div>
+        <div class="playback-controls">
+          <div class="playback-info" style="margin-left:0;">
+            <span><span class="label">Size:</span><span class="value" id="size-display">100 nm</span></span>
+            <span><span class="label">S/V:</span><span class="value" id="sv-display">0.06 nm⁻¹</span></span>
+            <span><span class="label">Splits:</span><span class="value" id="split-display">0</span></span>
+          </div>
+        </div>
+        <div class="theory-section-below">
+          <h3>📚 Nanoscience — Surface-to-Volume Ratio</h3>
+          <div class="theory-content">
+            <p>At the nanoscale, the <strong>surface-to-volume ratio</strong> increases dramatically. This fundamentally changes the properties of materials because a larger fraction of atoms are at the surface.</p>
+            <span class="formula">For a cube of side a: S/V = 6a²/a³ = 6/a</span>
+            <span class="formula">For a sphere of radius r: S/V = 4πr²/(4πr³/3) = 3/r</span>
+            <div class="key-point">
+              <span class="icon">💡</span>
+              <span>When you split a 1cm cube into 1nm cubes, the total surface area increases by a factor of 10⁷ (10 million)! This is why nanoparticles are so reactive — they have enormously more surface area per unit volume.</span>
+            </div>
+            <h3>Why It Matters</h3>
+            <ul>
+              <li><strong>Catalysis:</strong> More surface atoms → much higher catalytic activity</li>
+              <li><strong>Reactivity:</strong> Nanomaterials react much faster due to exposed atoms</li>
+              <li><strong>Melting point:</strong> Nanoparticles melt at lower temperatures</li>
+              <li><strong>Optical properties:</strong> Gold nanoparticles appear red/purple (quantum confinement)</li>
+              <li><strong>Quantum confinement:</strong> Electrons confined to nanoscale dimensions show quantized behavior</li>
+            </ul>
+            <h3>Preparation Methods</h3>
+            <ul>
+              <li><strong>Top-down:</strong> High-energy ball milling, physical vapor deposition</li>
+              <li><strong>Bottom-up:</strong> Colloidal synthesis (e.g., gold nanoparticles), chemical vapor deposition</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sim-sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="controls">⚙️ Controls</button>
+          <button class="sidebar-tab" data-tab="data">📊 Data</button>
+          <button class="sidebar-tab" data-tab="ai">🤖 AI Tutor</button>
+        </div>
+        <div class="sidebar-panel active" id="panel-controls">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🔬</span> Particle Size</div>
+            <div class="control-row">
+              <div class="control-row-header"><label>Cube Side Length</label><span class="value-display" id="side-val">100 nm</span></div>
+              <input type="range" id="side-slider" min="1" max="1000" step="1" value="100">
+            </div>
+            <div class="preset-group">
+              <button class="preset-btn" onclick="setSize(1000)">1 μm</button>
+              <button class="preset-btn active" onclick="setSize(100)">100 nm</button>
+              <button class="preset-btn" onclick="setSize(10)">10 nm</button>
+              <button class="preset-btn" onclick="setSize(1)">1 nm</button>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🔨</span> Splitting</div>
+            <div class="control-row">
+              <div class="control-row-header"><label>Number of Splits</label><span class="value-display" id="splits-val">0</span></div>
+              <input type="range" id="splits-slider" min="0" max="6" step="1" value="0">
+            </div>
+            <button class="btn btn-primary btn-sm w-full" onclick="splitCube()">🔨 Split Cube (÷2)</button>
+            <button class="btn btn-secondary btn-sm w-full mt-sm" onclick="resetCubes()">↺ Reset</button>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🎨</span> Shape</div>
+            <div class="preset-group">
+              <button class="preset-btn active" onclick="setShape('cube')">Cube</button>
+              <button class="preset-btn" onclick="setShape('sphere')">Sphere</button>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📊</span> Properties</div>
+            <div class="readout">
+              <div class="readout-row"><span class="readout-label">Surface Area</span><span class="readout-value" id="data-sa">60000 nm²</span></div>
+              <div class="readout-row"><span class="readout-label">Volume</span><span class="readout-value" id="data-vol">10⁶ nm³</span></div>
+              <div class="readout-row"><span class="readout-label">S/V Ratio</span><span class="readout-value" id="data-sv">0.06 nm⁻¹</span></div>
+              <div class="readout-row"><span class="readout-label">Number of Particles</span><span class="readout-value" id="data-count">1</span></div>
+              <div class="readout-row"><span class="readout-label">Total Surface Area</span><span class="readout-value" id="data-total-sa">60000 nm²</span></div>
+              <div class="readout-row"><span class="readout-label">SA Increase Factor</span><span class="readout-value" id="data-factor">1x</span></div>
+              <div class="readout-row"><span class="readout-label">% Surface Atoms</span><span class="readout-value" id="data-surface-pct">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-data">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📈</span> S/V vs Size</div>
+            <canvas id="graph-canvas" width="280" height="220" style="width:100%;border:1px solid rgba(0,245,255,0.1);border-radius:8px;background:var(--bg-deep);"></canvas>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📈</span> Surface Atoms %</div>
+            <canvas id="atom-canvas" width="280" height="180" style="width:100%;border:1px solid rgba(0,245,255,0.1);border-radius:8px;background:var(--bg-deep);margin-top:12px;"></canvas>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-ai">
+          <div id="ai-chat-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/ai-chat.js"></script>
+  <script>
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    const graphCanvas = document.getElementById('graph-canvas');
+    const graphCtx = graphCanvas.getContext('2d');
+    const atomCanvas = document.getElementById('atom-canvas');
+    const atomCtx = atomCanvas.getContext('2d');
+    let time = 0, splits = 0, shape = 'cube';
+    let params = { size: 100 };
+    let animOffset = 0;
+
+    function setupCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr; canvas.height = 450 * dpr;
+      canvas.style.width = rect.width + 'px'; canvas.style.height = '450px';
+      ctx.scale(dpr, dpr);
+    }
+
+    function calcSV(size, shapeType) {
+      if (shapeType === 'sphere') return 3 / (size / 2); // 3/r
+      return 6 / size; // 6/a for cube
+    }
+
+    function drawCube3D(cx, cy, size, color, alpha) {
+      const s = size;
+      const d = s * 0.35; // 3D depth
+      ctx.globalAlpha = alpha;
+
+      // Back face
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(cx + d, cy - s - d);
+      ctx.lineTo(cx + s + d, cy - s - d);
+      ctx.lineTo(cx + s + d, cy - d);
+      ctx.lineTo(cx + d, cy - d);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right face
+      ctx.globalAlpha = alpha * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(cx + s, cy - s);
+      ctx.lineTo(cx + s + d, cy - s - d);
+      ctx.lineTo(cx + s + d, cy - d);
+      ctx.lineTo(cx + s, cy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Top face
+      ctx.globalAlpha = alpha * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s);
+      ctx.lineTo(cx + d, cy - s - d);
+      ctx.lineTo(cx + s + d, cy - s - d);
+      ctx.lineTo(cx + s, cy - s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Front face
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(cx, cy - s, s, s);
+
+      // Edges
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.rect(cx, cy - s, s, s);
+      ctx.moveTo(cx, cy - s); ctx.lineTo(cx + d, cy - s - d);
+      ctx.moveTo(cx + s, cy - s); ctx.lineTo(cx + s + d, cy - s - d);
+      ctx.moveTo(cx + s, cy); ctx.lineTo(cx + s + d, cy - d);
+      ctx.moveTo(cx + d, cy - s - d); ctx.lineTo(cx + s + d, cy - s - d);
+      ctx.moveTo(cx + s + d, cy - s - d); ctx.lineTo(cx + s + d, cy - d);
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
+    }
+
+    function draw() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+      time += 0.016;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.03)';
+      for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const numParticles = Math.pow(2, splits * 3); // 2^splits per dimension, so 8^splits total... actually 2^(3*splits)
+      // Actually: splitting once divides into 8 cubes, twice into 64, etc.
+      const numPerSide = Math.pow(2, splits);
+      const totalNum = Math.pow(numPerSide, 3);
+      const particleSize = params.size / numPerSide;
+      const sv = calcSV(particleSize, shape);
+      const totalSA = (shape === 'cube' ? 6 * particleSize * particleSize : 4 * Math.PI * Math.pow(particleSize / 2, 2)) * totalNum;
+      const originalSA = shape === 'cube' ? 6 * params.size * params.size : 4 * Math.PI * Math.pow(params.size / 2, 2);
+      const factor = totalSA / originalSA;
+
+      // Visualization
+      const maxDisplaySize = Math.min(w * 0.4, h * 0.5);
+      const displaySize = maxDisplaySize;
+      const cx = w * 0.35 - displaySize / 2;
+      const cy = h * 0.55;
+
+      // Draw the original or split cubes
+      const displayPerSide = Math.min(numPerSide, 8);
+      const gap = Math.max(2, 8 - splits * 1.5);
+      const cubeDisplaySize = (displaySize - gap * (displayPerSide - 1)) / displayPerSide;
+
+      for (let ix = 0; ix < displayPerSide; ix++) {
+        for (let iy = 0; iy < displayPerSide; iy++) {
+          const bx = cx + ix * (cubeDisplaySize + gap);
+          const by = cy - iy * (cubeDisplaySize + gap);
+          const pulse = Math.sin(time * 2 + ix * 0.5 + iy * 0.7) * 1;
+
+          if (shape === 'cube') {
+            drawCube3D(bx + pulse, by + pulse, cubeDisplaySize, '#00ff88', 0.6);
+          } else {
+            ctx.beginPath();
+            ctx.arc(bx + cubeDisplaySize / 2, by - cubeDisplaySize / 2, cubeDisplaySize / 2, 0, Math.PI * 2);
+            const grad = ctx.createRadialGradient(bx + cubeDisplaySize / 3, by - cubeDisplaySize / 1.5, 2, bx + cubeDisplaySize / 2, by - cubeDisplaySize / 2, cubeDisplaySize / 2);
+            grad.addColorStop(0, 'rgba(0, 255, 136, 0.8)');
+            grad.addColorStop(1, 'rgba(0, 255, 136, 0.2)');
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // If showing beyond display, add "..." indicator
+      if (numPerSide > displayPerSide) {
+        ctx.fillStyle = '#00ff88';
+        ctx.font = '14px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(`... × ${totalNum} particles`, w * 0.35, cy + 30);
+      }
+
+      // Size label
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '13px Rajdhani';
+      ctx.textAlign = 'center';
+      const sizeStr = particleSize < 1 ? particleSize.toFixed(2) + ' nm' : particleSize.toFixed(0) + ' nm';
+      ctx.fillText(`Each: ${sizeStr}`, w * 0.35, h - 40);
+
+      // Arrow showing SA increase
+      if (splits > 0) {
+        ctx.fillStyle = '#ff006e';
+        ctx.font = 'bold 16px Orbitron';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Surface Area ×${factor.toFixed(0)}`, w * 0.35, 35);
+        ctx.font = '12px Rajdhani';
+        ctx.fillStyle = '#9ca3c7';
+        ctx.fillText(`${totalNum} particles, each ${sizeStr}`, w * 0.35, 55);
+      }
+
+      // S/V comparison bar chart (right side)
+      const barX = w * 0.65;
+      const barW = w * 0.28;
+      const barTop = 60;
+      const barH = h - 120;
+
+      ctx.fillStyle = '#9ca3c7';
+      ctx.font = '12px Orbitron';
+      ctx.textAlign = 'center';
+      ctx.fillText('SURFACE-TO-VOLUME RATIO', barX + barW / 2, 30);
+
+      // Reference sizes
+      const refs = [
+        { size: 1000, label: '1 μm' },
+        { size: 100, label: '100 nm' },
+        { size: 10, label: '10 nm' },
+        { size: 1, label: '1 nm' },
+      ];
+
+      const maxSV = calcSV(1, shape);
+      refs.forEach((ref, i) => {
+        const refSV = calcSV(ref.size, shape);
+        const barHeight = (refSV / maxSV) * barH * 0.9;
+        const bx = barX + (i * (barW / refs.length)) + 5;
+        const bw = barW / refs.length - 10;
+        const by = barTop + barH - barHeight;
+
+        const isActive = Math.abs(ref.size - particleSize) < 1;
+        ctx.fillStyle = isActive ? 'rgba(0, 255, 136, 0.4)' : 'rgba(0, 255, 136, 0.15)';
+        ctx.fillRect(bx, by, bw, barHeight);
+        ctx.strokeStyle = isActive ? '#00ff88' : 'rgba(0, 255, 136, 0.3)';
+        ctx.lineWidth = isActive ? 2 : 1;
+        ctx.strokeRect(bx, by, bw, barHeight);
+
+        if (isActive) {
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = '#00ff88';
+          ctx.strokeRect(bx, by, bw, barHeight);
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.fillStyle = isActive ? '#00ff88' : '#6b7194';
+        ctx.font = '10px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(ref.label, bx + bw / 2, barTop + barH + 16);
+        ctx.fillText(refSV.toFixed(2), bx + bw / 2, by - 8);
+      });
+
+      // Current value indicator
+      ctx.fillStyle = '#00ff88';
+      ctx.font = 'bold 14px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText(`S/V = ${sv.toFixed(4)} nm⁻¹`, barX + barW / 2, barTop + barH + 38);
+
+      // Update readouts
+      const vol = shape === 'cube' ? Math.pow(particleSize, 3) : (4 / 3) * Math.PI * Math.pow(particleSize / 2, 3);
+      const sa = shape === 'cube' ? 6 * particleSize * particleSize : 4 * Math.PI * Math.pow(particleSize / 2, 2);
+      document.getElementById('size-display').textContent = particleSize.toFixed(1) + ' nm';
+      document.getElementById('sv-display').textContent = sv.toFixed(4) + ' nm⁻¹';
+      document.getElementById('split-display').textContent = splits;
+      document.getElementById('data-sa').textContent = sa.toExponential(2) + ' nm²';
+      document.getElementById('data-vol').textContent = vol.toExponential(2) + ' nm³';
+      document.getElementById('data-sv').textContent = sv.toFixed(4) + ' nm⁻¹';
+      document.getElementById('data-count').textContent = totalNum.toLocaleString();
+      document.getElementById('data-total-sa').textContent = totalSA.toExponential(2) + ' nm²';
+      document.getElementById('data-factor').textContent = factor.toFixed(0) + 'x';
+      // Approximate surface atoms percentage (assuming ~0.3nm lattice)
+      const atomLayers = particleSize / 0.3;
+      const surfPct = atomLayers > 2 ? ((Math.pow(atomLayers, 3) - Math.pow(atomLayers - 2, 3)) / Math.pow(atomLayers, 3) * 100) : 100;
+      document.getElementById('data-surface-pct').textContent = surfPct.toFixed(1) + '%';
+    }
+
+    function drawGraphs() {
+      // S/V vs Size graph
+      const w = 280, h = 220;
+      const margin = { top: 25, right: 15, bottom: 30, left: 45 };
+      const gw = w - margin.left - margin.right;
+      const gh = h - margin.top - margin.bottom;
+      graphCtx.clearRect(0, 0, w, h);
+      graphCtx.fillStyle = 'rgba(6, 6, 32, 0.8)';
+      graphCtx.fillRect(0, 0, w, h);
+
+      // Axes
+      graphCtx.strokeStyle = 'rgba(255,255,255,0.2)';
+      graphCtx.lineWidth = 1;
+      graphCtx.beginPath();
+      graphCtx.moveTo(margin.left, margin.top);
+      graphCtx.lineTo(margin.left, h - margin.bottom);
+      graphCtx.lineTo(w - margin.right, h - margin.bottom);
+      graphCtx.stroke();
+
+      graphCtx.fillStyle = '#9ca3c7';
+      graphCtx.font = '10px Rajdhani';
+      graphCtx.textAlign = 'center';
+      graphCtx.fillText('Size (nm) — log scale', w / 2, h - 5);
+      graphCtx.save();
+      graphCtx.translate(12, h / 2);
+      graphCtx.rotate(-Math.PI / 2);
+      graphCtx.fillText('S/V Ratio (nm⁻¹)', 0, 0);
+      graphCtx.restore();
+
+      // Plot S/V = 6/a (log scale for x)
+      graphCtx.beginPath();
+      graphCtx.strokeStyle = '#00ff88';
+      graphCtx.lineWidth = 2;
+      const xMin = 0, xMax = 3; // log10(1) to log10(1000)
+      for (let i = 0; i <= gw; i++) {
+        const logSize = (i / gw) * xMax;
+        const size = Math.pow(10, logSize);
+        const sv = calcSV(size, shape);
+        const normSV = sv / 6; // normalize
+        const px = margin.left + i;
+        const py = h - margin.bottom - Math.min(1, normSV) * gh;
+        if (i === 0) graphCtx.moveTo(px, py);
+        else graphCtx.lineTo(px, py);
+      }
+      graphCtx.stroke();
+
+      // Current position
+      const particleSize = params.size / Math.pow(2, splits);
+      const logCurrent = Math.log10(Math.max(1, particleSize));
+      const cpx = margin.left + (logCurrent / xMax) * gw;
+      const cpSV = calcSV(particleSize, shape) / 6;
+      const cpy = h - margin.bottom - Math.min(1, cpSV) * gh;
+      graphCtx.beginPath();
+      graphCtx.arc(cpx, cpy, 5, 0, Math.PI * 2);
+      graphCtx.fillStyle = '#ff006e';
+      graphCtx.fill();
+      graphCtx.shadowBlur = 10;
+      graphCtx.shadowColor = '#ff006e';
+      graphCtx.fill();
+      graphCtx.shadowBlur = 0;
+
+      // Ticks
+      graphCtx.fillStyle = '#6b7194';
+      graphCtx.font = '9px JetBrains Mono';
+      graphCtx.textAlign = 'center';
+      [1, 10, 100, 1000].forEach(v => {
+        const logV = Math.log10(v);
+        const tx = margin.left + (logV / xMax) * gw;
+        graphCtx.fillText(v + '', tx, h - margin.bottom + 14);
+      });
+
+      // Surface atoms graph
+      const aw = 280, ah = 180;
+      const aMargin = { top: 20, right: 15, bottom: 30, left: 45 };
+      const agw = aw - aMargin.left - aMargin.right;
+      const agh = ah - aMargin.top - aMargin.bottom;
+      atomCtx.clearRect(0, 0, aw, ah);
+      atomCtx.fillStyle = 'rgba(6, 6, 32, 0.8)';
+      atomCtx.fillRect(0, 0, aw, ah);
+
+      atomCtx.strokeStyle = 'rgba(255,255,255,0.2)';
+      atomCtx.beginPath();
+      atomCtx.moveTo(aMargin.left, aMargin.top);
+      atomCtx.lineTo(aMargin.left, ah - aMargin.bottom);
+      atomCtx.lineTo(aw - aMargin.right, ah - aMargin.bottom);
+      atomCtx.stroke();
+
+      atomCtx.fillStyle = '#9ca3c7';
+      atomCtx.font = '10px Rajdhani';
+      atomCtx.textAlign = 'center';
+      atomCtx.fillText('Particle Size (nm)', aw / 2, ah - 5);
+
+      atomCtx.beginPath();
+      atomCtx.strokeStyle = '#fbbf24';
+      atomCtx.lineWidth = 2;
+      for (let i = 0; i <= agw; i++) {
+        const size = 1 + (i / agw) * 99; // 1 to 100 nm
+        const atomLayers = size / 0.3;
+        const pct = atomLayers > 2 ? ((Math.pow(atomLayers, 3) - Math.pow(atomLayers - 2, 3)) / Math.pow(atomLayers, 3) * 100) : 100;
+        const px = aMargin.left + i;
+        const py = ah - aMargin.bottom - (pct / 100) * agh;
+        if (i === 0) atomCtx.moveTo(px, py);
+        else atomCtx.lineTo(px, py);
+      }
+      atomCtx.stroke();
+    }
+
+    function splitCube() {
+      if (splits < 6) {
+        splits++;
+        document.getElementById('splits-slider').value = splits;
+        document.getElementById('splits-val').textContent = splits;
+      }
+    }
+
+    function resetCubes() {
+      splits = 0;
+      document.getElementById('splits-slider').value = 0;
+      document.getElementById('splits-val').textContent = 0;
+    }
+
+    function setSize(s) {
+      params.size = s;
+      document.getElementById('side-slider').value = s;
+      document.getElementById('side-val').textContent = s >= 1000 ? (s / 1000).toFixed(0) + ' μm' : s + ' nm';
+      splits = 0;
+      document.getElementById('splits-slider').value = 0;
+      document.getElementById('splits-val').textContent = 0;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function setShape(s) {
+      shape = s;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function animate() {
+      draw(); drawGraphs();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      setupCanvas();
+      document.getElementById('side-slider').addEventListener('input', e => {
+        params.size = parseInt(e.target.value);
+        document.getElementById('side-val').textContent = params.size >= 1000 ? (params.size / 1000).toFixed(1) + ' μm' : params.size + ' nm';
+      });
+      document.getElementById('splits-slider').addEventListener('input', e => {
+        splits = parseInt(e.target.value);
+        document.getElementById('splits-val').textContent = splits;
+      });
+      document.querySelectorAll('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+      animate();
+      aiChat = new AIChat('ai-chat-container', 'Nanoscience - Surface-to-Volume Ratio, Quantum Confinement, Properties of Nanomaterials');
+    });
+    window.addEventListener('resize', setupCanvas);
+  </script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quantum Gates & Bloch Sphere | Quantum Physics Lab</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/simulation.css">
+</head>
+<body>
+  <div class="bg-grid"></div><div class="bg-glow"></div>
+  <div class="sim-page">
+    <header class="sim-header">
+      <div class="sim-header-left">
+        <a href="../index.html" class="back-btn">← Back</a>
+        <span class="sim-header-title">Quantum Gates & Bloch Sphere</span>
+        <span class="badge badge-magenta">Unit III</span>
+      </div>
+    </header>
+    <div class="sim-content">
+      <div class="sim-canvas-area">
+        <div class="canvas-container"><canvas id="sim-canvas"></canvas></div>
+        <div class="playback-controls">
+          <button class="reset-btn" id="reset-btn" title="Reset to |0⟩">↺</button>
+          <div class="playback-info" style="margin-left:16px;">
+            <span><span class="label">State:</span><span class="value" id="state-display">|0⟩</span></span>
+            <span><span class="label">Prob |0⟩:</span><span class="value" id="prob0-display">100%</span></span>
+            <span><span class="label">Prob |1⟩:</span><span class="value" id="prob1-display">0%</span></span>
+          </div>
+        </div>
+        <div class="theory-section-below">
+          <h3>📚 Quantum Computing — Qubits & Quantum Gates</h3>
+          <div class="theory-content">
+            <p>Unlike classical bits (0 or 1), a <strong>qubit</strong> can exist in a <strong>superposition</strong> of states. A qubit state is represented as:</p>
+            <span class="formula">|ψ⟩ = α|0⟩ + β|1⟩   where |α|² + |β|² = 1</span>
+            <h3>Bloch Sphere</h3>
+            <p>Any single qubit state can be visualized as a point on the Bloch sphere, parameterized by angles θ and φ:</p>
+            <span class="formula">|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩</span>
+            <h3>Quantum Gates</h3>
+            <ul>
+              <li><strong>Pauli-X (NOT):</strong> |0⟩ ↔ |1⟩ — Rotation by π around X-axis</li>
+              <li><strong>Pauli-Z:</strong> |0⟩→|0⟩, |1⟩→-|1⟩ — Rotation by π around Z-axis</li>
+              <li><strong>Hadamard (H):</strong> Creates equal superposition — |0⟩→(|0⟩+|1⟩)/√2</li>
+              <li><strong>S Gate (Phase):</strong> Adds π/2 phase to |1⟩</li>
+              <li><strong>T Gate:</strong> Adds π/4 phase to |1⟩</li>
+            </ul>
+            <div class="key-point">
+              <span class="icon">💡</span>
+              <span>Quantum gates are <strong>reversible</strong> (unitary). Applying a gate twice returns to the original state (for Pauli gates and Hadamard). This is fundamentally different from classical logic gates!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sim-sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="controls">⚙️ Gates</button>
+          <button class="sidebar-tab" data-tab="data">📊 State</button>
+          <button class="sidebar-tab" data-tab="ai">🤖 AI Tutor</button>
+        </div>
+        <div class="sidebar-panel active" id="panel-controls">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🔧</span> Apply Quantum Gate</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="applyGate('X')">Pauli-X (NOT)</button>
+              <button class="btn btn-purple btn-sm" onclick="applyGate('Z')">Pauli-Z</button>
+              <button class="btn btn-magenta btn-sm" onclick="applyGate('H')">Hadamard (H)</button>
+              <button class="btn btn-secondary btn-sm" onclick="applyGate('S')">S Gate (π/2)</button>
+              <button class="btn btn-secondary btn-sm" onclick="applyGate('T')">T Gate (π/4)</button>
+              <button class="btn btn-secondary btn-sm" onclick="applyGate('Y')">Pauli-Y</button>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🎯</span> Initial States</div>
+            <div class="preset-group">
+              <button class="preset-btn active" onclick="setState(0,0)">|0⟩</button>
+              <button class="preset-btn" onclick="setState(Math.PI,0)">|1⟩</button>
+              <button class="preset-btn" onclick="setState(Math.PI/2,0)">|+⟩</button>
+              <button class="preset-btn" onclick="setState(Math.PI/2,Math.PI)">|−⟩</button>
+              <button class="preset-btn" onclick="setState(Math.PI/2,Math.PI/2)">|i⟩</button>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🎮</span> Manual Control</div>
+            <div class="control-row">
+              <div class="control-row-header"><label>θ (polar)</label><span class="value-display" id="theta-val">0°</span></div>
+              <input type="range" id="theta-slider" min="0" max="3.1416" step="0.01" value="0">
+            </div>
+            <div class="control-row">
+              <div class="control-row-header"><label>φ (azimuthal)</label><span class="value-display" id="phi-val">0°</span></div>
+              <input type="range" id="phi-slider" min="0" max="6.2832" step="0.01" value="0">
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📜</span> Gate History</div>
+            <div id="gate-history" style="max-height:120px;overflow-y:auto;font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);"></div>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-data">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📊</span> Qubit State</div>
+            <div class="readout">
+              <div class="readout-row"><span class="readout-label">α (|0⟩ amplitude)</span><span class="readout-value" id="data-alpha">1.000</span></div>
+              <div class="readout-row"><span class="readout-label">β (|1⟩ amplitude)</span><span class="readout-value" id="data-beta">0.000</span></div>
+              <div class="readout-row"><span class="readout-label">|α|² (Prob |0⟩)</span><span class="readout-value" id="data-prob0">1.000</span></div>
+              <div class="readout-row"><span class="readout-label">|β|² (Prob |1⟩)</span><span class="readout-value" id="data-prob1">0.000</span></div>
+              <div class="readout-row"><span class="readout-label">θ</span><span class="readout-value" id="data-theta">0°</span></div>
+              <div class="readout-row"><span class="readout-label">φ</span><span class="readout-value" id="data-phi">0°</span></div>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📐</span> State Vector</div>
+            <div style="font-family:var(--font-mono);font-size:1rem;color:var(--cyan);text-align:center;padding:16px;background:var(--bg-deep);border-radius:8px;border:1px solid rgba(0,245,255,0.1);">
+              <span id="state-vector">|ψ⟩ = 1.000|0⟩ + 0.000|1⟩</span>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🎰</span> Measurement</div>
+            <button class="btn btn-primary w-full" onclick="measure()">📏 Measure Qubit</button>
+            <div id="measure-result" style="margin-top:12px;text-align:center;font-family:var(--font-display);font-size:1.5rem;min-height:40px;"></div>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-ai">
+          <div id="ai-chat-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/ai-chat.js"></script>
+  <script>
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    let theta = 0, phi = 0;
+    let targetTheta = 0, targetPhi = 0;
+    let gateHistory = [];
+    let rotation = 0; // auto-rotate angle
+
+    function setupCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr; canvas.height = 450 * dpr;
+      canvas.style.width = rect.width + 'px'; canvas.style.height = '450px';
+      ctx.scale(dpr, dpr);
+    }
+
+    function draw() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(0, 245, 255, 0.03)';
+      for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      // Smooth animation
+      theta += (targetTheta - theta) * 0.08;
+      phi += (targetPhi - phi) * 0.08;
+      rotation += 0.003;
+
+      const cx = w * 0.4;
+      const cy = h * 0.48;
+      const r = Math.min(w, h) * 0.32;
+
+      // 3D rotation
+      const rotAngle = rotation;
+      const cosR = Math.cos(rotAngle);
+      const sinR = Math.sin(rotAngle);
+
+      function project(x3, y3, z3) {
+        const rx = x3 * cosR - z3 * sinR;
+        const rz = x3 * sinR + z3 * cosR;
+        const scale = 1 + rz * 0.0003;
+        return { x: cx + rx * scale, y: cy - y3 * scale, depth: rz };
+      }
+
+      // Draw sphere (wireframe)
+      // Latitude lines
+      for (let lat = -80; lat <= 80; lat += 20) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(168, 85, 247, ${lat === 0 ? 0.25 : 0.08})`;
+        ctx.lineWidth = lat === 0 ? 1.5 : 0.5;
+        const latRad = lat * Math.PI / 180;
+        const cosLat = Math.cos(latRad);
+        const sinLat = Math.sin(latRad);
+        for (let lon = 0; lon <= 360; lon += 5) {
+          const lonRad = lon * Math.PI / 180;
+          const x3 = r * cosLat * Math.cos(lonRad);
+          const z3 = r * cosLat * Math.sin(lonRad);
+          const y3 = r * sinLat;
+          const p = project(x3, y3, z3);
+          if (lon === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+
+      // Longitude lines
+      for (let lon = 0; lon < 360; lon += 30) {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(0, 245, 255, 0.06)';
+        ctx.lineWidth = 0.5;
+        const lonRad = lon * Math.PI / 180;
+        for (let lat = -90; lat <= 90; lat += 5) {
+          const latRad = lat * Math.PI / 180;
+          const x3 = r * Math.cos(latRad) * Math.cos(lonRad);
+          const z3 = r * Math.cos(latRad) * Math.sin(lonRad);
+          const y3 = r * Math.sin(latRad);
+          const p = project(x3, y3, z3);
+          if (lat === -90) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+
+      // Axes
+      const axes = [
+        { dir: [0, r * 1.15, 0], label: '|0⟩', color: '#00f5ff' },
+        { dir: [0, -r * 1.15, 0], label: '|1⟩', color: '#ff006e' },
+        { dir: [r * 1.15, 0, 0], label: '+x', color: 'rgba(255,255,255,0.3)' },
+        { dir: [-r * 1.15, 0, 0], label: '-x', color: 'rgba(255,255,255,0.3)' },
+        { dir: [0, 0, r * 1.15], label: '+y', color: 'rgba(255,255,255,0.3)' },
+      ];
+      axes.forEach(({ dir, label, color }) => {
+        const p = project(...dir);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.font = '13px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, p.x + (p.x > cx ? 15 : -15), p.y + (p.y > cy ? 15 : -8));
+      });
+
+      // State vector
+      const sx = r * Math.sin(theta) * Math.cos(phi);
+      const sz = r * Math.sin(theta) * Math.sin(phi);
+      const sy = r * Math.cos(theta);
+      const sp = project(sx, sy, sz);
+
+      // State vector line
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(sp.x, sp.y);
+      ctx.strokeStyle = '#00ff88';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = '#00ff88';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // State vector tip
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#00ff88';
+      ctx.fill();
+      ctx.shadowBlur = 20;
+      ctx.shadowColor = '#00ff88';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Projection lines (dashed)
+      const projEquator = project(sx, 0, sz);
+      ctx.beginPath();
+      ctx.moveTo(sp.x, sp.y);
+      ctx.lineTo(projEquator.x, projEquator.y);
+      ctx.lineTo(cx, cy);
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Probability bar chart (right side)
+      const barX = w * 0.72;
+      const barW = 60;
+      const barMaxH = h * 0.35;
+      const barY = h * 0.15;
+
+      const prob0 = Math.pow(Math.cos(theta / 2), 2);
+      const prob1 = Math.pow(Math.sin(theta / 2), 2);
+
+      // |0⟩ bar
+      ctx.fillStyle = 'rgba(0, 245, 255, 0.2)';
+      ctx.fillRect(barX, barY + barMaxH - prob0 * barMaxH, barW, prob0 * barMaxH);
+      ctx.strokeStyle = '#00f5ff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(barX, barY + barMaxH - prob0 * barMaxH, barW, prob0 * barMaxH);
+
+      // |1⟩ bar
+      ctx.fillStyle = 'rgba(255, 0, 110, 0.2)';
+      ctx.fillRect(barX + barW + 15, barY + barMaxH - prob1 * barMaxH, barW, prob1 * barMaxH);
+      ctx.strokeStyle = '#ff006e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(barX + barW + 15, barY + barMaxH - prob1 * barMaxH, barW, prob1 * barMaxH);
+
+      ctx.font = '12px Orbitron';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#00f5ff';
+      ctx.fillText('|0⟩', barX + barW / 2, barY + barMaxH + 20);
+      ctx.fillText((prob0 * 100).toFixed(1) + '%', barX + barW / 2, barY + barMaxH + 38);
+      ctx.fillStyle = '#ff006e';
+      ctx.fillText('|1⟩', barX + barW + 15 + barW / 2, barY + barMaxH + 20);
+      ctx.fillText((prob1 * 100).toFixed(1) + '%', barX + barW + 15 + barW / 2, barY + barMaxH + 38);
+
+      ctx.font = '11px Orbitron';
+      ctx.fillStyle = '#9ca3c7';
+      ctx.fillText('MEASUREMENT', barX + barW + 7, barY - 10);
+      ctx.fillText('PROBABILITY', barX + barW + 7, barY + 5);
+
+      // State display
+      const alpha = Math.cos(theta / 2);
+      const betaR = Math.sin(theta / 2) * Math.cos(phi);
+      const betaI = Math.sin(theta / 2) * Math.sin(phi);
+
+      ctx.font = 'bold 14px JetBrains Mono';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#00ff88';
+      const betaStr = betaI !== 0 ?
+        `(${betaR.toFixed(2)}+${betaI.toFixed(2)}i)` :
+        betaR.toFixed(3);
+      ctx.fillText(`|ψ⟩ = ${alpha.toFixed(3)}|0⟩ + ${betaStr}|1⟩`, cx, h - 20);
+
+      // Update readouts
+      document.getElementById('prob0-display').textContent = (prob0 * 100).toFixed(1) + '%';
+      document.getElementById('prob1-display').textContent = (prob1 * 100).toFixed(1) + '%';
+      document.getElementById('data-alpha').textContent = alpha.toFixed(4);
+      document.getElementById('data-beta').textContent = betaI !== 0 ? `${betaR.toFixed(3)}+${betaI.toFixed(3)}i` : betaR.toFixed(4);
+      document.getElementById('data-prob0').textContent = prob0.toFixed(4);
+      document.getElementById('data-prob1').textContent = prob1.toFixed(4);
+      document.getElementById('data-theta').textContent = (theta * 180 / Math.PI).toFixed(1) + '°';
+      document.getElementById('data-phi').textContent = (phi * 180 / Math.PI).toFixed(1) + '°';
+      document.getElementById('state-vector').textContent = `|ψ⟩ = ${alpha.toFixed(3)}|0⟩ + ${betaStr}|1⟩`;
+
+      // State name
+      let stateName;
+      if (prob0 > 0.99) stateName = '|0⟩';
+      else if (prob1 > 0.99) stateName = '|1⟩';
+      else if (Math.abs(prob0 - 0.5) < 0.02) {
+        if (Math.abs(phi) < 0.1) stateName = '|+⟩';
+        else if (Math.abs(phi - Math.PI) < 0.1) stateName = '|−⟩';
+        else if (Math.abs(phi - Math.PI / 2) < 0.1) stateName = '|i⟩';
+        else stateName = 'superposition';
+      } else stateName = 'superposition';
+      document.getElementById('state-display').textContent = stateName;
+    }
+
+    function applyGate(gate) {
+      const gates = {
+        'X': () => { targetTheta = Math.PI - targetTheta; }, // Flip around X
+        'Y': () => { targetTheta = Math.PI - targetTheta; targetPhi = targetPhi + Math.PI; },
+        'Z': () => { targetPhi = targetPhi + Math.PI; },
+        'H': () => {
+          // Hadamard: more complex transformation
+          if (targetTheta < 0.01) { targetTheta = Math.PI / 2; targetPhi = 0; }
+          else if (Math.abs(targetTheta - Math.PI) < 0.01) { targetTheta = Math.PI / 2; targetPhi = Math.PI; }
+          else if (Math.abs(targetTheta - Math.PI / 2) < 0.01 && Math.abs(targetPhi) < 0.1) { targetTheta = 0; }
+          else if (Math.abs(targetTheta - Math.PI / 2) < 0.01 && Math.abs(targetPhi - Math.PI) < 0.1) { targetTheta = Math.PI; }
+          else { targetTheta = Math.PI / 2 - targetTheta + Math.PI / 2; }
+        },
+        'S': () => { targetPhi += Math.PI / 2; },
+        'T': () => { targetPhi += Math.PI / 4; },
+      };
+      if (gates[gate]) {
+        gates[gate]();
+        // Normalize angles
+        while (targetTheta < 0) targetTheta += 2 * Math.PI;
+        while (targetTheta > Math.PI) targetTheta = 2 * Math.PI - targetTheta;
+        while (targetPhi < 0) targetPhi += 2 * Math.PI;
+        while (targetPhi >= 2 * Math.PI) targetPhi -= 2 * Math.PI;
+
+        gateHistory.push(gate);
+        updateHistory();
+        updateSliders();
+      }
+    }
+
+    function setState(t, p) {
+      targetTheta = t;
+      targetPhi = p;
+      gateHistory = [];
+      updateHistory();
+      updateSliders();
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function updateSliders() {
+      document.getElementById('theta-slider').value = targetTheta;
+      document.getElementById('theta-val').textContent = (targetTheta * 180 / Math.PI).toFixed(0) + '°';
+      document.getElementById('phi-slider').value = targetPhi;
+      document.getElementById('phi-val').textContent = (targetPhi * 180 / Math.PI).toFixed(0) + '°';
+    }
+
+    function updateHistory() {
+      const el = document.getElementById('gate-history');
+      if (gateHistory.length === 0) {
+        el.innerHTML = '<span style="color:var(--text-muted);font-size:0.8rem;">No gates applied yet</span>';
+        return;
+      }
+      el.innerHTML = gateHistory.map((g, i) =>
+        `<span style="display:inline-block;padding:2px 8px;margin:2px;background:rgba(0,245,255,0.1);border:1px solid rgba(0,245,255,0.2);border-radius:4px;font-size:0.75rem;">${i + 1}. ${g}</span>`
+      ).join(' → ');
+    }
+
+    function measure() {
+      const prob0 = Math.pow(Math.cos(theta / 2), 2);
+      const result = Math.random() < prob0 ? '|0⟩' : '|1⟩';
+      const el = document.getElementById('measure-result');
+      el.style.color = result === '|0⟩' ? '#00f5ff' : '#ff006e';
+      el.textContent = `Measured: ${result}`;
+      // Collapse to measured state
+      if (result === '|0⟩') { targetTheta = 0; targetPhi = 0; }
+      else { targetTheta = Math.PI; targetPhi = 0; }
+      updateSliders();
+    }
+
+    function animate() {
+      time += 0.016;
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      setupCanvas();
+      document.getElementById('theta-slider').addEventListener('input', e => { targetTheta = parseFloat(e.target.value); document.getElementById('theta-val').textContent = (targetTheta * 180 / Math.PI).toFixed(0) + '°'; });
+      document.getElementById('phi-slider').addEventListener('input', e => { targetPhi = parseFloat(e.target.value); document.getElementById('phi-val').textContent = (targetPhi * 180 / Math.PI).toFixed(0) + '°'; });
+      document.getElementById('reset-btn').addEventListener('click', () => { targetTheta = 0; targetPhi = 0; gateHistory = []; updateHistory(); updateSliders(); });
+      document.querySelectorAll('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+      updateHistory();
+      animate();
+      aiChat = new AIChat('ai-chat-container', 'Quantum Computing - Qubits, Bloch Sphere, Quantum Gates (Pauli-X, Hadamard, CNOT, SWAP)');
+    });
+    window.addEventListener('resize', setupCanvas);
+  </script>
+</body>
+</html>

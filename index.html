@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive Physics Simulations Lab - Explore Semiconductor Physics, Quantum Mechanics, Quantum Computing, and Nanoscience through stunning interactive simulations with AI-powered explanations.">
+  <title>Quantum Physics Lab | Interactive Simulations</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>">
+</head>
+<body>
+  <!-- Background Effects -->
+  <canvas id="particle-canvas"></canvas>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="nav-brand">
+      <div class="nav-logo">
+        <div class="orbit-ring"></div>
+        <div class="orbit-ring"></div>
+        <div class="nucleus"></div>
+      </div>
+      <span class="nav-title"><span>Quantum</span> Lab</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#simulations">Simulations</a></li>
+      <li><a href="#unit1">Semiconductors</a></li>
+      <li><a href="#unit2">Quantum</a></li>
+      <li><a href="#unit3">Computing</a></li>
+      <li><a href="#unit4">Nanoscience</a></li>
+    </ul>
+    <button class="nav-hamburger" id="nav-toggle" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        <span>Interactive Physics Lab</span>
+      </div>
+      <h1>
+        <span class="gradient-text">Quantum Physics</span><br>
+        Simulation Lab
+      </h1>
+      <p class="hero-description">
+        Explore the fascinating world of semiconductor physics, quantum mechanics, quantum computing, and nanoscience through stunning interactive simulations with AI-powered explanations.
+      </p>
+      <div class="hero-actions">
+        <a href="#simulations" class="btn btn-primary btn-lg">🚀 Explore Simulations</a>
+        <a href="#ai-section" class="btn btn-secondary btn-lg">🤖 AI Tutor</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-value" id="sim-count">8</div>
+          <div class="stat-label">Simulations</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">4</div>
+          <div class="stat-label">Units Covered</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">∞</div>
+          <div class="stat-label">Parameters</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">AI</div>
+          <div class="stat-label">Powered</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="arrow"></div>
+      <span>Scroll to Explore</span>
+    </div>
+  </section>
+
+  <!-- Simulations Section -->
+  <section class="units-section" id="simulations">
+
+    <!-- UNIT I: Semiconductor Physics -->
+    <div class="unit-block unit-1" id="unit1">
+      <div class="unit-header">
+        <span class="unit-number">I</span>
+        <div class="unit-info">
+          <h2>Semiconductor Physics</h2>
+          <p>Band Theory, PN Junctions, Solar Cells & Fermi-Dirac Statistics</p>
+        </div>
+      </div>
+      <div class="sims-grid">
+
+        <!-- Band Theory -->
+        <a href="simulations/band-theory.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-band" data-preview="band"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-cyan">Interactive</span>
+              <span class="badge badge-green">Theory</span>
+            </div>
+            <h3 class="sim-card-title">Energy Band Formation</h3>
+            <p class="sim-card-desc">Visualize how energy bands form in solids as atoms come together. Understand conductors, semiconductors, and insulators through the band gap model.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+              <span class="dot"></span>
+            </div>
+            <div class="features">
+              <span>🎮 Full Control</span>
+              <span>📖 Theory</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- PN Junction -->
+        <a href="simulations/pn-junction.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-pn" data-preview="pn"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-cyan">Interactive</span>
+              <span class="badge badge-purple">AI Tutor</span>
+            </div>
+            <h3 class="sim-card-title">PN Junction Diode</h3>
+            <p class="sim-card-desc">Explore forward and reverse bias in a PN junction diode. Watch charge carriers move, observe the depletion region, and plot IV characteristics in real time.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+            </div>
+            <div class="features">
+              <span>🎮 Full Control</span>
+              <span>🤖 AI</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Fermi-Dirac -->
+        <a href="simulations/fermi-dirac.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-fermi" data-preview="fermi"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-cyan">Interactive</span>
+              <span class="badge badge-green">Theory</span>
+            </div>
+            <h3 class="sim-card-title">Fermi-Dirac Distribution</h3>
+            <p class="sim-card-desc">Visualize the Fermi-Dirac probability distribution. Adjust temperature and Fermi level to see how electron occupation changes in metals and semiconductors.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+              <span class="dot"></span>
+            </div>
+            <div class="features">
+              <span>🎮 Full Control</span>
+              <span>📖 Theory</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- UNIT II: Quantum Mechanics -->
+    <div class="unit-block unit-2" id="unit2">
+      <div class="unit-header">
+        <span class="unit-number">II</span>
+        <div class="unit-info">
+          <h2>Quantum Mechanics</h2>
+          <p>Wave-Particle Duality, Schrödinger Equation, Tunnelling & Particle in a Box</p>
+        </div>
+      </div>
+      <div class="sims-grid">
+
+        <!-- Quantum Tunnelling -->
+        <a href="simulations/quantum-tunnelling.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-tunnel" data-preview="tunnel"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-purple">★ Featured</span>
+              <span class="badge badge-cyan">Interactive</span>
+            </div>
+            <h3 class="sim-card-title">Quantum Tunnelling</h3>
+            <p class="sim-card-desc">Watch quantum particles tunnel through potential barriers! Adjust barrier height, width, and particle energy to see how tunnelling probability changes.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+            </div>
+            <div class="features">
+              <span>🎮 Full Control</span>
+              <span>🤖 AI</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Particle in a Box -->
+        <a href="simulations/particle-in-box.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-box" data-preview="box"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-cyan">Interactive</span>
+              <span class="badge badge-purple">AI Tutor</span>
+            </div>
+            <h3 class="sim-card-title">Particle in a Box</h3>
+            <p class="sim-card-desc">Explore quantized energy levels and wave functions of a particle confined in an infinite potential well. Visualize different quantum states and probability densities.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+              <span class="dot"></span>
+            </div>
+            <div class="features">
+              <span>🎮 Full Control</span>
+              <span>🤖 AI</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- de Broglie -->
+        <a href="simulations/de-broglie.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-debroglie" data-preview="debroglie"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-cyan">Interactive</span>
+              <span class="badge badge-green">Theory</span>
+            </div>
+            <h3 class="sim-card-title">de Broglie Wavelength</h3>
+            <p class="sim-card-desc">Visualize the wave nature of matter! Adjust the mass and velocity of particles to see how de Broglie wavelength changes. Compare electrons, protons, and baseballs.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+            <div class="features">
+              <span>🔢 Calculator</span>
+              <span>📖 Theory</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- UNIT III: Quantum Computing & Superconductivity -->
+    <div class="unit-block unit-3" id="unit3">
+      <div class="unit-header">
+        <span class="unit-number">III</span>
+        <div class="unit-info">
+          <h2>Quantum Computing & Superconductivity</h2>
+          <p>Qubits, Quantum Gates, Bloch Sphere & Meissner Effect</p>
+        </div>
+      </div>
+      <div class="sims-grid">
+
+        <!-- Quantum Gates / Bloch Sphere -->
+        <a href="simulations/quantum-gates.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-qubit" data-preview="qubit"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-magenta">★ Featured</span>
+              <span class="badge badge-cyan">Interactive</span>
+            </div>
+            <h3 class="sim-card-title">Quantum Gates & Bloch Sphere</h3>
+            <p class="sim-card-desc">Manipulate qubits on the Bloch sphere! Apply Pauli-X, Hadamard, CNOT and SWAP gates. Build simple quantum circuits and see state transformations in real time.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+            </div>
+            <div class="features">
+              <span>🎮 Full Control</span>
+              <span>🤖 AI</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Solar Cell -->
+        <a href="simulations/solar-cell.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-solar" data-preview="solar"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-cyan">Interactive</span>
+              <span class="badge badge-green">Theory</span>
+            </div>
+            <h3 class="sim-card-title">Solar Cell Simulator</h3>
+            <p class="sim-card-desc">Understand how solar cells convert sunlight to electricity. Explore IV characteristics, adjust light intensity, and observe the photovoltaic effect in action.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot active"></span>
+              <span class="dot"></span>
+            </div>
+            <div class="features">
+              <span>🎮 Full Control</span>
+              <span>📖 Theory</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- UNIT IV: Nanoscience -->
+    <div class="unit-block unit-4" id="unit4">
+      <div class="unit-header">
+        <span class="unit-number">IV</span>
+        <div class="unit-info">
+          <h2>Introduction to Nanoscience</h2>
+          <p>Surface-to-Volume Ratio, Quantum Confinement & Nanoparticle Properties</p>
+        </div>
+      </div>
+      <div class="sims-grid">
+
+        <!-- Surface to Volume -->
+        <a href="simulations/nano-surface.html" class="sim-card animate-in">
+          <div class="sim-card-preview">
+            <canvas id="preview-nano" data-preview="nano"></canvas>
+            <div class="preview-overlay">
+              <span class="preview-play-btn">▶ Launch Simulation</span>
+            </div>
+          </div>
+          <div class="sim-card-body">
+            <div class="sim-card-badges">
+              <span class="badge badge-cyan">Interactive</span>
+              <span class="badge badge-orange">Visual</span>
+            </div>
+            <h3 class="sim-card-title">Nano Surface-to-Volume Ratio</h3>
+            <p class="sim-card-desc">Explore why nanomaterials have unique properties by visualizing how the surface-to-volume ratio dramatically changes at the nanoscale. Split cubes and watch the ratio grow.</p>
+          </div>
+          <div class="sim-card-footer">
+            <div class="difficulty">
+              <span class="dot active"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+            <div class="features">
+              <span>🎮 Full Control</span>
+              <span>📖 Theory</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- AI Section -->
+  <section class="ai-section" id="ai-section">
+    <div class="ai-banner">
+      <div class="ai-banner-content">
+        <h2>🤖 <span>AI-Powered</span> Physics Tutor</h2>
+        <p>Every simulation comes with an integrated AI tutor powered by Google Gemini or OpenAI GPT. Ask questions, get step-by-step derivations, request analogies, and deepen your understanding of complex physics concepts — all in real time while you experiment!</p>
+        <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+          <span class="badge badge-purple">💡 Smart Explanations</span>
+          <span class="badge badge-magenta">📐 Formula Derivations</span>
+          <span class="badge badge-cyan">🔬 Concept Connections</span>
+        </div>
+      </div>
+      <div class="ai-banner-visual">
+        <span class="ai-brain">🧠</span>
+        <div class="ai-orbit"></div>
+        <div class="ai-orbit"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Built with ⚡ by <span>Quantum Physics Lab</span> | FY B.Tech Computer Engineering</p>
+    <p style="margin-top:8px;font-size:0.75rem;">Powered by HTML5 Canvas, JavaScript & AI</p>
+  </footer>
+
+  <script src="js/particles.js"></script>
+  <script>
+    // Mobile nav toggle
+    document.getElementById('nav-toggle').addEventListener('click', () => {
+      document.getElementById('nav-links').classList.toggle('active');
+    });
+
+    // Navbar background on scroll
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        navbar.style.background = 'rgba(3, 3, 17, 0.95)';
+      } else {
+        navbar.style.background = 'rgba(3, 3, 17, 0.85)';
+      }
+    });
+
+    // Intersection Observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animationPlayState = 'running';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.animate-in').forEach(el => {
+      el.style.animationPlayState = 'paused';
+      observer.observe(el);
+    });
+
+    // ============================================
+    // PREVIEW CANVAS ANIMATIONS
+    // ============================================
+    function initPreviews() {
+      // Band Theory Preview
+      initPreview('preview-band', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        // Draw energy bands
+        const bands = [
+          { y: h * 0.25, color: '#00f5ff', label: 'Conduction Band' },
+          { y: h * 0.55, color: '#ff006e', label: 'Valence Band' },
+        ];
+        bands.forEach((band, i) => {
+          for (let x = 20; x < w - 20; x += 3) {
+            const wave = Math.sin(x * 0.05 + t * 2 + i) * 8;
+            ctx.fillStyle = band.color;
+            ctx.globalAlpha = 0.15;
+            ctx.fillRect(x, band.y + wave - 15, 2, 30);
+          }
+          ctx.globalAlpha = 0.8;
+          ctx.strokeStyle = band.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let x = 20; x < w - 20; x++) {
+            const wave = Math.sin(x * 0.05 + t * 2 + i) * 8;
+            if (x === 20) ctx.moveTo(x, band.y + wave);
+            else ctx.lineTo(x, band.y + wave);
+          }
+          ctx.stroke();
+        });
+        // Band gap label
+        ctx.globalAlpha = 0.4;
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '11px Rajdhani';
+        ctx.textAlign = 'center';
+        ctx.fillText('Band Gap (Eg)', w / 2, h * 0.42);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(40, h * 0.35);
+        ctx.lineTo(w - 40, h * 0.35);
+        ctx.moveTo(40, h * 0.48);
+        ctx.lineTo(w - 40, h * 0.48);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      });
+
+      // PN Junction Preview
+      initPreview('preview-pn', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        const mid = w / 2;
+        // P-type (left)
+        ctx.fillStyle = 'rgba(255, 0, 110, 0.1)';
+        ctx.fillRect(0, 0, mid, h);
+        // N-type (right)
+        ctx.fillStyle = 'rgba(0, 245, 255, 0.1)';
+        ctx.fillRect(mid, 0, mid, h);
+        // Depletion region
+        const depW = 40 + Math.sin(t * 1.5) * 10;
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.1)';
+        ctx.fillRect(mid - depW, 0, depW * 2, h);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.3)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mid - depW, 0);
+        ctx.lineTo(mid - depW, h);
+        ctx.moveTo(mid + depW, 0);
+        ctx.lineTo(mid + depW, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Charge carriers
+        for (let i = 0; i < 15; i++) {
+          const angle = t * 2 + i * 0.7;
+          // Holes (P-side)
+          const hx = 30 + (i * 18) % (mid - depW - 20) + Math.sin(angle) * 5;
+          const hy = 30 + (i * 23) % (h - 40);
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ff006e';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#ff006e';
+          ctx.font = '8px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('+', hx, hy + 3);
+          // Electrons (N-side)
+          const ex = mid + depW + 10 + (i * 18) % (mid - depW - 20) + Math.cos(angle) * 5;
+          const ey = 20 + (i * 27) % (h - 40);
+          ctx.beginPath();
+          ctx.arc(ex, ey, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#00f5ff';
+          ctx.fill();
+        }
+        // Labels
+        ctx.font = '12px Rajdhani';
+        ctx.fillStyle = '#ff006e';
+        ctx.textAlign = 'center';
+        ctx.fillText('P-Type', mid / 2, h - 15);
+        ctx.fillStyle = '#00f5ff';
+        ctx.fillText('N-Type', mid + mid / 2, h - 15);
+      });
+
+      // Fermi-Dirac Preview
+      initPreview('preview-fermi', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        const margin = 40;
+        const gw = w - margin * 2;
+        const gh = h - margin * 2;
+        // Axes
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(margin, margin);
+        ctx.lineTo(margin, h - margin);
+        ctx.lineTo(w - margin, h - margin);
+        ctx.stroke();
+        // Draw F-D curves at different temperatures
+        const temps = [
+          { T: 0.001, color: '#00f5ff', label: 'T ≈ 0K' },
+          { T: 0.02 + Math.sin(t) * 0.01, color: '#a855f7', label: 'T = 300K' },
+          { T: 0.05 + Math.sin(t * 0.5) * 0.02, color: '#ff006e', label: 'T = 1000K' }
+        ];
+        temps.forEach(({ T, color }) => {
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          for (let x = 0; x <= gw; x++) {
+            const E = (x / gw - 0.5) * 4;
+            const f = 1 / (1 + Math.exp(E / T));
+            const px = margin + x;
+            const py = h - margin - f * gh;
+            if (x === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+        // Ef line
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.beginPath();
+        ctx.moveTo(margin + gw / 2, margin);
+        ctx.lineTo(margin + gw / 2, h - margin);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '10px Rajdhani';
+        ctx.textAlign = 'center';
+        ctx.fillText('Ef', margin + gw / 2, margin - 5);
+      });
+
+      // Quantum Tunnelling Preview
+      initPreview('preview-tunnel', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        const mid = h / 2;
+        // Barrier
+        const bx = w * 0.45;
+        const bw = w * 0.12;
+        ctx.fillStyle = 'rgba(255, 107, 53, 0.2)';
+        ctx.fillRect(bx, mid - 60, bw, 120);
+        ctx.strokeStyle = '#ff6b35';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, mid - 60, bw, 120);
+        // Wave packet (incident)
+        const waveX = (t * 80) % (w + 100) - 50;
+        ctx.beginPath();
+        ctx.strokeStyle = '#00f5ff';
+        ctx.lineWidth = 2;
+        for (let x = 0; x < w; x++) {
+          const dx = x - waveX;
+          const envelope = Math.exp(-dx * dx / 2000);
+          let y;
+          if (x < bx) {
+            y = mid + Math.sin(x * 0.1 - t * 4) * 30 * envelope;
+          } else if (x < bx + bw) {
+            y = mid + Math.sin(x * 0.1 - t * 4) * 30 * envelope * 0.3;
+          } else {
+            y = mid + Math.sin(x * 0.1 - t * 4) * 30 * envelope * 0.5;
+          }
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // Glow effect
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#00f5ff';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        // Labels
+        ctx.font = '10px Rajdhani';
+        ctx.fillStyle = '#ff6b35';
+        ctx.textAlign = 'center';
+        ctx.fillText('Barrier', bx + bw / 2, mid - 68);
+      });
+
+      // Particle in a Box Preview
+      initPreview('preview-box', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        const mid = h / 2;
+        const boxL = 60;
+        const boxR = w - 60;
+        const boxW = boxR - boxL;
+        // Box walls
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(boxL, 20);
+        ctx.lineTo(boxL, h - 20);
+        ctx.moveTo(boxR, 20);
+        ctx.lineTo(boxR, h - 20);
+        ctx.stroke();
+        // Wave functions for n=1,2,3
+        const states = [
+          { n: 1, color: '#00f5ff', offset: 0 },
+          { n: 2, color: '#ff006e', offset: -40 },
+          { n: 3, color: '#00ff88', offset: 40 }
+        ];
+        const activeN = Math.floor(t % 3) + 1;
+        states.forEach(({ n, color, offset }) => {
+          const alpha = n === activeN ? 1 : 0.2;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          for (let x = boxL; x <= boxR; x++) {
+            const xi = (x - boxL) / boxW;
+            const psi = Math.sin(n * Math.PI * xi) * 35 * Math.cos(t * 3 * n * 0.3);
+            const py = mid + offset + psi;
+            if (x === boxL) ctx.moveTo(x, py);
+            else ctx.lineTo(x, py);
+          }
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+        // Label
+        ctx.font = '10px Rajdhani';
+        ctx.fillStyle = '#a855f7';
+        ctx.textAlign = 'center';
+        ctx.fillText('n = ' + activeN, w / 2, h - 8);
+      });
+
+      // de Broglie Preview
+      initPreview('preview-debroglie', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        const mid = h / 2;
+        // Particle as a wave packet
+        ctx.beginPath();
+        ctx.strokeStyle = '#00f5ff';
+        ctx.lineWidth = 2;
+        const wavelength = 30 + Math.sin(t * 0.5) * 15;
+        for (let x = 0; x < w; x++) {
+          const envelope = Math.exp(-Math.pow(x - w / 2, 2) / (w * 80));
+          const y = mid + Math.sin((2 * Math.PI * x) / wavelength - t * 3) * 40 * envelope;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#00f5ff';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        // Wavelength arrow
+        const arrowY = h - 35;
+        const arrowStart = w / 2 - wavelength / 2;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(arrowStart, arrowY);
+        ctx.lineTo(arrowStart + wavelength, arrowY);
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '11px Rajdhani';
+        ctx.textAlign = 'center';
+        ctx.fillText('λ = h/p', w / 2, arrowY - 8);
+      });
+
+      // Quantum Gates / Bloch Sphere Preview
+      initPreview('preview-qubit', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(w, h) * 0.32;
+        // Draw sphere outline
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.3)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        // Equator ellipse
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r, r * 0.3, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0, 245, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        // Axes
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r - 10);
+        ctx.lineTo(cx, cy + r + 10);
+        ctx.moveTo(cx - r - 10, cy);
+        ctx.lineTo(cx + r + 10, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // State vector
+        const theta = t * 0.8;
+        const phi = t * 1.2;
+        const sx = cx + r * 0.8 * Math.sin(theta) * Math.cos(phi);
+        const sy = cy - r * 0.8 * Math.cos(theta);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(sx, sy);
+        ctx.strokeStyle = '#ff006e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Arrow tip
+        ctx.beginPath();
+        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ff006e';
+        ctx.fill();
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#ff006e';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // Labels
+        ctx.font = '11px JetBrains Mono';
+        ctx.fillStyle = '#00f5ff';
+        ctx.textAlign = 'center';
+        ctx.fillText('|0⟩', cx, cy - r - 14);
+        ctx.fillText('|1⟩', cx, cy + r + 20);
+      });
+
+      // Solar Cell Preview
+      initPreview('preview-solar', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        // Solar cell / panel
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.2)';
+        ctx.fillRect(w * 0.2, h * 0.35, w * 0.6, h * 0.35);
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(w * 0.2, h * 0.35, w * 0.6, h * 0.35);
+        // Grid lines
+        ctx.strokeStyle = 'rgba(59, 130, 246, 0.3)';
+        ctx.lineWidth = 0.5;
+        for (let i = 1; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w * 0.2 + (w * 0.6 / 4) * i, h * 0.35);
+          ctx.lineTo(w * 0.2 + (w * 0.6 / 4) * i, h * 0.7);
+          ctx.stroke();
+        }
+        // Sun rays
+        for (let i = 0; i < 5; i++) {
+          const rx = w * 0.25 + i * (w * 0.12);
+          const alpha = 0.3 + Math.sin(t * 2 + i) * 0.2;
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.moveTo(rx, 5);
+          ctx.lineTo(rx + 10, h * 0.35);
+          ctx.stroke();
+          // Photon particle
+          ctx.beginPath();
+          const py = ((t * 60 + i * 40) % (h * 0.35));
+          ctx.arc(rx + (10 * py / (h * 0.35)), py, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+        }
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        // Current arrow
+        ctx.strokeStyle = '#00ff88';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.85, h * 0.5);
+        ctx.lineTo(w * 0.85, h * 0.5 - 20 - Math.sin(t * 2) * 5);
+        ctx.stroke();
+        ctx.fillStyle = '#00ff88';
+        ctx.font = '10px Rajdhani';
+        ctx.textAlign = 'center';
+        ctx.fillText('I ↑', w * 0.85, h * 0.5 - 28);
+      });
+
+      // Nano Surface Preview
+      initPreview('preview-nano', (ctx, w, h, t) => {
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h / 2;
+        // Draw cubes of decreasing size
+        const sizes = [50, 30, 18, 10];
+        const spacing = w / (sizes.length + 1);
+        sizes.forEach((size, i) => {
+          const x = spacing * (i + 1) - size / 2;
+          const y = cy - size / 2;
+          const num = Math.pow(2, i);
+          // Draw multiple cubes
+          const cols = Math.min(num, 4);
+          const rows = Math.ceil(num / cols);
+          const totalW = cols * (size + 4);
+          const startX = spacing * (i + 1) - totalW / 2;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols && (r * cols + c) < num; c++) {
+              const bx = startX + c * (size + 4);
+              const by = cy - (rows * (size + 4)) / 2 + r * (size + 4);
+              const pulse = Math.sin(t * 2 + i + r + c) * 2;
+              // 3D effect
+              ctx.fillStyle = `rgba(0, 255, 136, ${0.15 + i * 0.05})`;
+              ctx.fillRect(bx + pulse, by + pulse, size, size);
+              ctx.strokeStyle = `rgba(0, 255, 136, ${0.4 + i * 0.1})`;
+              ctx.lineWidth = 1;
+              ctx.strokeRect(bx + pulse, by + pulse, size, size);
+            }
+          }
+          // SA:V ratio
+          ctx.fillStyle = '#00ff88';
+          ctx.font = '10px JetBrains Mono';
+          ctx.textAlign = 'center';
+          const ratio = (6 / (size * 0.1)).toFixed(1);
+          ctx.fillText(`S/V: ${ratio}`, spacing * (i + 1), h - 15);
+        });
+      });
+    }
+
+    function initPreview(canvasId, drawFn) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 320;
+      canvas.height = rect.height || 200;
+
+      let time = 0;
+      let animId = null;
+      let isVisible = false;
+
+      const obsrv = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          isVisible = entry.isIntersecting;
+          if (isVisible && !animId) animate();
+          else if (!isVisible && animId) {
+            cancelAnimationFrame(animId);
+            animId = null;
+          }
+        });
+      }, { threshold: 0.1 });
+
+      obsrv.observe(canvas);
+
+      function animate() {
+        time += 0.016;
+        drawFn(ctx, canvas.width, canvas.height, time);
+        if (isVisible) {
+          animId = requestAnimationFrame(animate);
+        }
+      }
+    }
+
+    // Init after DOM load
+    document.addEventListener('DOMContentLoaded', () => {
+      // Slight delay to ensure cards are rendered
+      setTimeout(initPreviews, 300);
+    });
+
+    // Also init on page show (for back-forward cache)
+    window.addEventListener('pageshow', () => {
+      setTimeout(initPreviews, 300);
+    });
+  </script>
+</body>
+</html>

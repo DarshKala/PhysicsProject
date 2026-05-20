@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fermi-Dirac Distribution | Quantum Physics Lab</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/simulation.css">
+</head>
+<body>
+  <div class="bg-grid"></div><div class="bg-glow"></div>
+  <div class="sim-page">
+    <header class="sim-header">
+      <div class="sim-header-left">
+        <a href="../index.html" class="back-btn">← Back</a>
+        <span class="sim-header-title">Fermi-Dirac Distribution</span>
+        <span class="badge badge-cyan">Unit I</span>
+      </div>
+    </header>
+    <div class="sim-content">
+      <div class="sim-canvas-area">
+        <div class="canvas-container"><canvas id="sim-canvas"></canvas></div>
+        <div class="playback-controls">
+          <div class="playback-info" style="margin-left:0;">
+            <span><span class="label">T =</span><span class="value" id="temp-disp">300 K</span></span>
+            <span><span class="label">f(Ef) =</span><span class="value">0.5 (always)</span></span>
+          </div>
+        </div>
+        <div class="theory-section-below">
+          <h3>📚 Fermi-Dirac Distribution Function</h3>
+          <div class="theory-content">
+            <p>The Fermi-Dirac distribution describes the probability that an electron state at energy E is occupied at thermal equilibrium.</p>
+            <span class="formula">f(E) = 1 / (1 + e^((E - Ef) / kT))</span>
+            <p>where <strong>Ef</strong> is the Fermi energy, <strong>k</strong> is Boltzmann's constant, and <strong>T</strong> is temperature.</p>
+            <div class="key-point">
+              <span class="icon">💡</span>
+              <span>At T = 0K, the distribution is a perfect step function: all states below Ef are filled (f=1), all above are empty (f=0). At T > 0K, the step smooths out — some electrons gain enough thermal energy to occupy higher states.</span>
+            </div>
+            <h3>Key Properties</h3>
+            <ul>
+              <li>At E = Ef: f(Ef) = 0.5 always, regardless of temperature</li>
+              <li>At T = 0K: f = 1 for E &lt; Ef, f = 0 for E &gt; Ef (step function)</li>
+              <li>Distribution is symmetric about Ef</li>
+              <li>Higher temperature → broader transition region → more excited electrons</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sim-sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="controls">⚙️ Controls</button>
+          <button class="sidebar-tab" data-tab="ai">🤖 AI Tutor</button>
+        </div>
+        <div class="sidebar-panel active" id="panel-controls">
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">🌡️</span> Temperature</div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Temperature (T)</label>
+                <span class="value-display" id="temp-val">300 K</span>
+              </div>
+              <input type="range" id="temp-slider" min="1" max="2000" step="1" value="300">
+            </div>
+            <div class="preset-group">
+              <button class="preset-btn" onclick="setTemp(1)">~0K</button>
+              <button class="preset-btn" onclick="setTemp(77)">77K (LN₂)</button>
+              <button class="preset-btn active" onclick="setTemp(300)">300K (Room)</button>
+              <button class="preset-btn" onclick="setTemp(600)">600K</button>
+              <button class="preset-btn" onclick="setTemp(1500)">1500K</button>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">⚡</span> Fermi Level</div>
+            <div class="control-row">
+              <div class="control-row-header">
+                <label>Fermi Energy (Ef)</label>
+                <span class="value-display" id="ef-val">5.0 eV</span>
+              </div>
+              <input type="range" id="ef-slider" min="1" max="10" step="0.1" value="5">
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">👁️</span> Display</div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-multi" checked style="accent-color:var(--cyan);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Show Multiple Temperatures</span>
+              </label>
+            </div>
+            <div class="control-row">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="show-dos" style="accent-color:var(--purple);">
+                <span style="font-size:0.85rem;color:var(--text-secondary);">Show Density of States</span>
+              </label>
+            </div>
+          </div>
+          <div class="control-section">
+            <div class="control-section-title"><span class="icon">📊</span> Values</div>
+            <div class="readout">
+              <div class="readout-row"><span class="readout-label">kT</span><span class="readout-value" id="data-kt">0.026 eV</span></div>
+              <div class="readout-row"><span class="readout-label">f(Ef + kT)</span><span class="readout-value" id="data-f1">0.269</span></div>
+              <div class="readout-row"><span class="readout-label">f(Ef - kT)</span><span class="readout-value" id="data-f2">0.731</span></div>
+              <div class="readout-row"><span class="readout-label">Transition Width</span><span class="readout-value" id="data-width">~4kT</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-panel" id="panel-ai">
+          <div id="ai-chat-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../js/ai-chat.js"></script>
+  <script>
+    const canvas = document.getElementById('sim-canvas');
+    const ctx = canvas.getContext('2d');
+    let params = { temperature: 300, fermiEnergy: 5, showMulti: true, showDOS: false };
+    const kB = 8.617e-5; // eV/K
+
+    function setupCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr; canvas.height = 450 * dpr;
+      canvas.style.width = rect.width + 'px'; canvas.style.height = '450px';
+      ctx.scale(dpr, dpr);
+    }
+
+    function fermiDirac(E, Ef, T) {
+      const kT = kB * T;
+      if (kT < 1e-6) return E < Ef ? 1 : (E > Ef ? 0 : 0.5);
+      const exponent = (E - Ef) / kT;
+      if (exponent > 500) return 0;
+      if (exponent < -500) return 1;
+      return 1 / (1 + Math.exp(exponent));
+    }
+
+    function draw() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+
+      const margin = { top: 40, right: 40, bottom: 50, left: 60 };
+      const gw = w - margin.left - margin.right;
+      const gh = h - margin.top - margin.bottom;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(0, 245, 255, 0.04)';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i <= 10; i++) {
+        const x = margin.left + (i / 10) * gw;
+        ctx.beginPath(); ctx.moveTo(x, margin.top); ctx.lineTo(x, h - margin.bottom); ctx.stroke();
+        const y = margin.top + (i / 10) * gh;
+        ctx.beginPath(); ctx.moveTo(margin.left, y); ctx.lineTo(w - margin.right, y); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(margin.left, margin.top);
+      ctx.lineTo(margin.left, h - margin.bottom);
+      ctx.lineTo(w - margin.right, h - margin.bottom);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#9ca3c7';
+      ctx.font = '13px Rajdhani';
+      ctx.textAlign = 'center';
+      ctx.fillText('f(E) — Occupation Probability', w / 2, h - 10);
+      ctx.save();
+      ctx.translate(18, h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Energy (eV)', 0, 0);
+      ctx.restore();
+
+      // f(E) axis ticks (horizontal)
+      ctx.font = '10px JetBrains Mono';
+      ctx.fillStyle = '#6b7194';
+      for (let i = 0; i <= 10; i++) {
+        const val = i / 10;
+        const x = margin.left + val * gw;
+        ctx.textAlign = 'center';
+        ctx.fillText(val.toFixed(1), x, h - margin.bottom + 18);
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath(); ctx.moveTo(x, h - margin.bottom); ctx.lineTo(x, h - margin.bottom + 5); ctx.stroke();
+      }
+
+      // Energy axis ticks (vertical) — 0 to 10 eV
+      const Emin = 0, Emax = 10;
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 10; i++) {
+        const E = Emin + (i / 10) * (Emax - Emin);
+        const y = h - margin.bottom - (i / 10) * gh;
+        ctx.fillText(E.toFixed(0), margin.left - 8, y + 4);
+      }
+
+      // Fermi level line
+      const efY = h - margin.bottom - ((params.fermiEnergy - Emin) / (Emax - Emin)) * gh;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(margin.left, efY);
+      ctx.lineTo(w - margin.right, efY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 12px Rajdhani';
+      ctx.textAlign = 'right';
+      ctx.fillText(`Ef = ${params.fermiEnergy.toFixed(1)} eV`, w - margin.right, efY - 6);
+
+      // Draw curves
+      const curves = [];
+      if (params.showMulti) {
+        curves.push({ T: 1, color: '#00f5ff', label: 'T ≈ 0K', dash: [4, 4] });
+        if (params.temperature !== 1) {
+          curves.push({ T: params.temperature, color: '#ff006e', label: `T = ${params.temperature}K`, dash: [] });
+        }
+        if (params.temperature < 500) curves.push({ T: 800, color: '#a855f7', label: 'T = 800K', dash: [8, 4] });
+        if (params.temperature < 1200) curves.push({ T: 1500, color: '#00ff88', label: 'T = 1500K', dash: [2, 3] });
+      } else {
+        curves.push({ T: params.temperature, color: '#00f5ff', label: `T = ${params.temperature}K`, dash: [] });
+      }
+
+      curves.forEach(({ T, color, label, dash }) => {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = T === params.temperature ? 3 : 1.5;
+        ctx.setLineDash(dash);
+
+        for (let py = 0; py <= gh; py++) {
+          const E = Emin + ((gh - py) / gh) * (Emax - Emin);
+          const f = fermiDirac(E, params.fermiEnergy, T);
+          const px = margin.left + f * gw;
+          if (py === 0) ctx.moveTo(px, margin.top + py);
+          else ctx.lineTo(px, margin.top + py);
+        }
+        ctx.stroke();
+        if (T === params.temperature) {
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = color;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+        ctx.setLineDash([]);
+      });
+
+      // Fill under main curve
+      ctx.beginPath();
+      ctx.moveTo(margin.left, margin.top);
+      for (let py = 0; py <= gh; py++) {
+        const E = Emin + ((gh - py) / gh) * (Emax - Emin);
+        const f = fermiDirac(E, params.fermiEnergy, params.temperature);
+        const px = margin.left + f * gw;
+        ctx.lineTo(px, margin.top + py);
+      }
+      ctx.lineTo(margin.left, margin.top + gh);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(0, 245, 255, 0.06)';
+      ctx.fill();
+
+      // DOS overlay
+      if (params.showDOS) {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        for (let py = 0; py <= gh; py++) {
+          const E = Emin + ((gh - py) / gh) * (Emax - Emin);
+          const dos = E > 0 ? Math.sqrt(E) * 0.3 : 0;
+          const px = margin.left + dos * gw;
+          if (py === 0) ctx.moveTo(px, margin.top + py);
+          else ctx.lineTo(px, margin.top + py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // f(Ef) = 0.5 marker
+      const fEfX = margin.left + 0.5 * gw;
+      ctx.beginPath();
+      ctx.arc(fEfX, efY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#fbbf24';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#030311';
+      ctx.font = 'bold 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('½', fEfX, efY + 3);
+
+      // Legend
+      const legendY = margin.top + 5;
+      ctx.font = '11px Rajdhani';
+      curves.forEach(({ color, label, dash }, i) => {
+        const lx = margin.left + 15;
+        const ly = legendY + i * 20;
+        ctx.setLineDash(dash);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly); ctx.lineTo(lx + 25, ly);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.fillText(label, lx + 30, ly + 4);
+      });
+
+      // Update readouts
+      const kT = kB * params.temperature;
+      document.getElementById('temp-disp').textContent = params.temperature + ' K';
+      document.getElementById('data-kt').textContent = kT.toFixed(4) + ' eV';
+      document.getElementById('data-f1').textContent = fermiDirac(params.fermiEnergy + kT, params.fermiEnergy, params.temperature).toFixed(4);
+      document.getElementById('data-f2').textContent = fermiDirac(params.fermiEnergy - kT, params.fermiEnergy, params.temperature).toFixed(4);
+      document.getElementById('data-width').textContent = (4 * kT).toFixed(3) + ' eV';
+    }
+
+    function setTemp(t) {
+      params.temperature = t;
+      document.getElementById('temp-slider').value = t;
+      document.getElementById('temp-val').textContent = t + ' K';
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      draw();
+    }
+
+    window.addEventListener('load', () => {
+      setupCanvas();
+      document.getElementById('temp-slider').addEventListener('input', e => { params.temperature = parseInt(e.target.value); document.getElementById('temp-val').textContent = params.temperature + ' K'; draw(); });
+      document.getElementById('ef-slider').addEventListener('input', e => { params.fermiEnergy = parseFloat(e.target.value); document.getElementById('ef-val').textContent = params.fermiEnergy.toFixed(1) + ' eV'; draw(); });
+      document.getElementById('show-multi').addEventListener('change', e => { params.showMulti = e.target.checked; draw(); });
+      document.getElementById('show-dos').addEventListener('change', e => { params.showDOS = e.target.checked; draw(); });
+      document.querySelectorAll('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.sidebar-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+        });
+      });
+      draw();
+      aiChat = new AIChat('ai-chat-container', 'Fermi-Dirac Distribution Function - Electron Occupation Probability in Metals and Semiconductors');
+    });
+    window.addEventListener('resize', () => { setupCanvas(); draw(); });
+  </script>
+</body>
+</html>
